@@ -6,6 +6,9 @@ import { Home } from './Home'
 import { NetBanner } from './NetBanner'
 import { AttendanceRoutes } from '../modules/attendance/routes'
 import { FormsRoutes } from '../modules/forms/routes'
+import { StudioRoutes } from '../modules/studio/routes'
+import { AdminCoreRoutes } from './admin/routes'
+import { PlaceholderRoutes } from '../modules/placeholders'
 
 export function App() {
   const refresh = useSession((s) => s.refresh)
@@ -21,6 +24,9 @@ export function App() {
         <Route path="/claim" element={<ClaimPage />} />
         {AttendanceRoutes()}
         {FormsRoutes()}
+        {StudioRoutes()}
+        {AdminCoreRoutes()}
+        {PlaceholderRoutes()}
       </Routes>
     </HashRouter>
   )
