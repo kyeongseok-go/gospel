@@ -1,0 +1,48 @@
+/* 디자인 토큰. 게이트 7 에서 레퍼런스 실측값으로 다시 맞춘다. */
+:root {
+  --paper: #f6f4ef;
+  --surface: #ffffff;
+  --ink: #1c1b19;
+  --ink-soft: #5d5a54;
+  --line: #e2ddd3;
+  --accent: #2f5d50;
+  --accent-ink: #ffffff;
+  --warn: #a5442a;
+  --ok: #2f6b3a;
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --font-body: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 26px;
+  --tap: 48px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #14130f;
+    --surface: #1e1d19;
+    --ink: #f1eee6;
+    --ink-soft: #b2ada2;
+    --line: #34322c;
+    --accent: #7fb8a4;
+    --accent-ink: #10201b;
+    --warn: #f0947a;
+    --ok: #8fd19b;
+  }
+}
+:root[data-theme='dark'] {
+    --paper: #14130f;
+    --surface: #1e1d19;
+    --ink: #f1eee6;
+    --ink-soft: #b2ada2;
+    --line: #34322c;
+    --accent: #7fb8a4;
+    --accent-ink: #10201b;
+    --warn: #f0947a;
+    --ok: #8fd19b;
+  }
