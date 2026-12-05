@@ -50,3 +50,13 @@ describe('신청 보강', () => {
     await admin.rpc('frm_set_event_flags', { event: EVENT, public_summary: true, archived: null })
   })
 })
+
+describe('임기 누적', () => {
+  it('matrix accepts a whole-term range', async () => {
+    const admin = await staffClient('dev-admin')
+    const gospel = await unitId(admin, '가스펠', 'mission')
+    const { data: types } = await admin.from('att_service_type').select('id').eq('name', '주일 대예배')
+    const { error } = await admin.rpc('att_matrix', { unit: gospel, service_type: types![0].id, from_date: '2026-01-04', to_date: '2026-12-06' })
+    expect(error).toBeNull()
+  })
+})

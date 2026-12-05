@@ -3,11 +3,13 @@ import { seoulToday } from '../../core/week'
 import { fetchMatrix } from './api'
 import { MAX_RANGE_DAYS, pivotMatrix, presetRange, validateRange } from './matrix'
 import { ServiceTypeSelect } from './ServiceTypeSelect'
+import { supabase } from '../../lib/supabase'
+import { currentTerm, termRange, type Term } from './term'
 import { formatDateLabel } from './texts'
 import type { MatrixRow, ServiceType, Tally } from './types'
 import './attendance.css'
 
-type Preset = '4' | '8' | 'custom'
+type Preset = '4' | '8' | 'custom' | 'term'
 
 interface Loaded {
   key: string
@@ -33,7 +35,25 @@ export function MatrixTab({ unit, types }: { unit: string; types: readonly Servi
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const range = preset === 'custom' ? { from: customFrom, to: customTo } : presetRange(today, Number(preset))
+  const [term, setTerm] = useState<Term | null>(null)
+  useEffect(() => {
+    let alive = true
+    supabase
+      .from('core_term')
+      .select('id,name,starts_on,ends_on')
+      .eq('org_unit_id', unit)
+      .then(({ data }) => alive && setTerm(currentTerm((data ?? []) as Term[], today)))
+    return () => {
+      alive = false
+    }
+  }, [unit, today])
+
+  const range =
+    preset === 'custom'
+      ? { from: customFrom, to: customTo }
+      : preset === 'term' && term
+        ? termRange(term, today)
+        : presetRange(today, preset === 'term' ? 4 : Number(preset))
   const problem = preset === 'custom' ? validateRange(range.from, range.to) : null
   const key = `${unit}|${typeId}|${range.from}|${range.to}`
   const ready = typeId !== null && problem === null && (preset !== 'custom' || customFrom !== '')
@@ -64,6 +84,7 @@ export function MatrixTab({ unit, types }: { unit: string; types: readonly Servi
         <select id="att-matrix-range" value={preset} onChange={(e) => setPreset(e.target.value as Preset)}>
           <option value="4">최근 4주</option>
           <option value="8">최근 8주</option>
+          {term && <option value="term">이번 임기 누적 ({term.name})</option>}
           <option value="custom">직접 고르기 (최대 26주)</option>
         </select>
       </div>

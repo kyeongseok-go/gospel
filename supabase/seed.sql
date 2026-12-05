@@ -69,3 +69,7 @@ insert into public.core_category(org_unit_id, name, sort)
 select o.id, x.n, x.ord::int from public.core_org_unit o,
   unnest(array['구역장','부구역장','실장','부실장','실원','부부','커플','새가족','파송','미정착','교역자']) with ordinality as x(n, ord)
 where o.kind = 'mission' and o.name = '가스펠';
+
+-- 임기 시드(가짜 기수 이름)
+insert into public.core_term(org_unit_id, name, starts_on)
+select id, '29대', date '2026-01-04' from public.core_org_unit where kind = 'mission' and name = '가스펠';
