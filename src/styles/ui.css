@@ -1,0 +1,125 @@
+/* 공용 화면 부품. 기능 화면은 이 클래스를 쓰고, 기능 전용 CSS 는 모듈 폴더에 둔다. */
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(var(--space-6) * 3);
+}
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.page-head h1 {
+  font-size: var(--text-xl);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.muted {
+  color: var(--ink-soft);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.btn {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:focus-visible,
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-block {
+  width: 100%;
+}
+.field {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+.field label,
+.field legend {
+  font-weight: 600;
+}
+.field input,
+.field select,
+.field textarea {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.error {
+  color: var(--warn);
+  font-weight: 600;
+}
+.badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.badge-ok {
+  color: var(--ok);
+  border-color: currentColor;
+}
+.badge-warn {
+  color: var(--warn);
+  border-color: currentColor;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table.data {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+table.data th,
+table.data td {
+  border-bottom: 1px solid var(--line);
+  padding: var(--space-2);
+  text-align: left;
+}
+table.data td.num,
+table.data th.num {
+  text-align: right;
+}
+.net-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--warn);
+  color: var(--surface);
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  font-weight: 600;
+}
