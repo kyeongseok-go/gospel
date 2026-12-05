@@ -3,7 +3,7 @@
 ## 아침 보고 (2026-12-06 03:40 마감 루프, 01:25 시작)
 
 **폰으로 열 주소:** https://kyeongseok-go.github.io/gospel/
-- 지금 배포본은 운영 Supabase 가 없어 이 기계의 로컬 DB(127.0.0.1)를 가리킵니다. 그래서 **폰에서는 화면만 뜨고 신청·출석이 동작하지 않습니다.** `.env.production.local` 을 채운 뒤 게이트 8 을 돌려야 씁니다(아래 "사람이 할 것").
+- 지금 배포본은 운영 Supabase 가 없어 이 기계의 로컬 DB(127.0.0.1)를 가리킵니다. 그래서 **폰에서는 화면만 뜨고 신청·출석이 동작하지 않습니다.** `.env.production.local` 을 채운 뒤 게이트 8 을 돌려야 씁니다(아래 "사람이 결정할 것" 1번, 순서는 docs/GUIDE.md 맨 아래).
 - 이 기계에서는 `pnpm dev` 를 띄운 뒤 `#/i/dev-admin` 으로 열고 PIN 1234 를 넣으면 전부 써 볼 수 있습니다. 다른 개발용 토큰은 `dev-leader`, `dev-clerk`, `dev-mission`, `dev-bureau`(국 목회자), `dev-bureau-count`(국 서기) 입니다.
 - 설치한 PWA 는 완전히 닫았다가 다시 열어야 새 버전을 받습니다.
 
