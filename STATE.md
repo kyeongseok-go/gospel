@@ -11,9 +11,9 @@
 
 ## 게이트
 
-- [x] **0 터 닦기** (01:44 — build·test(0개, passWithNoTests)·lint·e2e 1개 통과, supabase start 후 REST 200, https://kyeongseok-go.github.io/gospel/ 200) — 스킬 `references/traps.md` 읽기. 뼈대 생성, `pnpm build` · `pnpm test` · `pnpm e2e` 성공 종료. `npx supabase start` 후 헬스 응답. 빈 화면 배포 주소가 200.
-- [x] **1 리서치 보강** (01:45 — 현행 앱 2 + 타 제품 6 관찰, 채택 후보 19 / 보류 11, 막힌 곳 기록. firecrawl 크레딧 소진·Breeze Cloudflare·네이버 폼 로그인 벽) — REA(`inspect_web_page`, `capture_web_screenshot`)로 현행 앱 2개와 타 제품 공개 화면 관찰, `research/06-observed-screens.md` 에 "본 화면 → 가져올 것". 막힌 곳 기록. 기존 `research/01~04` 와 합쳐 두 곳 이상 공통인 기능만 채택.
-- [x] **2 명세** (01:58 — docs/FEATURES.md 74항목 A17/B23/C23/D11, 출처·종료 조건·뺀 것·핵심 흐름 2개) — `docs/FEATURES.md`: 번호 체크리스트(항목마다 출처), 루프 종료 조건, 일부러 뺀 것.
+- [x] **0 터 닦기** (01:40 — build·test(0개, passWithNoTests)·lint·e2e 1개 통과, supabase start 후 REST 200, https://kyeongseok-go.github.io/gospel/ 200) — 스킬 `references/traps.md` 읽기. 뼈대 생성, `pnpm build` · `pnpm test` · `pnpm e2e` 성공 종료. `npx supabase start` 후 헬스 응답. 빈 화면 배포 주소가 200.
+- [x] **1 리서치 보강** (01:41 — 현행 앱 2 + 타 제품 6 관찰, 채택 후보 19 / 보류 11, 막힌 곳 기록. firecrawl 크레딧 소진·Breeze Cloudflare·네이버 폼 로그인 벽) — REA(`inspect_web_page`, `capture_web_screenshot`)로 현행 앱 2개와 타 제품 공개 화면 관찰, `research/06-observed-screens.md` 에 "본 화면 → 가져올 것". 막힌 곳 기록. 기존 `research/01~04` 와 합쳐 두 곳 이상 공통인 기능만 채택.
+- [x] **2 명세** (01:43 — docs/FEATURES.md 74항목 A17/B23/C23/D11, 출처·종료 조건·뺀 것·핵심 흐름 2개) — `docs/FEATURES.md`: 번호 체크리스트(항목마다 출처), 루프 종료 조건, 일부러 뺀 것.
 - [ ] **3 뼈대와 첫 배포** — 마이그레이션(조직 트리·사람·소속 이력·staff·역할·초대·변경 기록), `can()` 과 RLS, 링크+PIN 인증, 모듈 선언·등록, 시드. HANDOFF 의 핵심 흐름 2개가 390x844 에서 동작. `tsc -b` · lint · test(쓰기 경로와 순수 로직 80%+) · e2e(+axe) 통과. 배포.
 - [ ] **3S 권한·개인정보** — 역할별 DB 테스트: 익명은 명단을 못 읽는다 / 리더는 남의 구역을 못 읽고 못 쓴다 / 교구 서기는 남의 교구를 못 쓴다 / 끊긴 링크는 즉시 무효 / PIN 5회 실패 잠금. 저장소에 비밀·실명 없음 검사 스크립트 통과. 공개 RPC 호출 횟수 제한.
 - [ ] **4A 코어·관리** — FEATURES A 묶음 전부 `[x]`.
@@ -29,9 +29,9 @@
 
 ## 로그
 (한 바퀴에 한 줄: 시각 · 게이트 · 결과 · 숫자 · 커밋)
-- 01:44 · 0 · 통과 · e2e 1 · e220dd4
-- 01:45 · 1 · 통과 · 관찰 8 제품, 채택 19 · e220dd4
-- 01:58 · 2 · 통과 · 74항목
+- 01:40 · 0 · 통과 · e2e 1 · e220dd4
+- 01:41 · 1 · 통과 · 관찰 8 제품, 채택 19 · e220dd4
+- 01:43 · 2 · 통과 · 74항목
 - 환경: config 는 supabase/config.jsonc (CLI 3.5 형식). 익명 로그인 켬(enable_anonymous_sign_ins). REA 는 iframe 안을 못 봐서 디버그 포트로 읽기 전용 조회.
 
 ## 막힌 것
