@@ -41,7 +41,7 @@ test('leader taps attendance and submits, clerk sees it', async ({ page, browser
   await clerk.getByRole('link', { name: /교구 제출 현황/ }).click()
   const table = clerk.getByRole('table', { name: '구역별 제출 현황' })
   await expect(table).toBeVisible()
-  await expect(table.getByRole('row', { name: /1구역/ }).getByText('제출', { exact: true })).toBeVisible()
+  await expect(table.getByRole('row', { name: /1구역/ }).getByText(/^제출 \d{2}:\d{2}/)).toBeVisible()
   await expectNoAxeViolations(clerk)
   await clerkContext.close()
 })

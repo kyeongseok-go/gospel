@@ -1,0 +1,183 @@
+/* forms 모듈 전용 스타일. 색·간격은 styles/tokens.css 의 토큰만 쓴다. */
+.event-description {
+  white-space: pre-wrap;
+  margin-top: 0;
+}
+.notice {
+  margin-bottom: var(--space-4);
+}
+.section-title {
+  font-size: var(--text-lg);
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+/* 큰 선택 카드: 폰에서 한 손으로 누르기 쉽게 */
+.choice-group {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+  min-width: 0;
+}
+.choice-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--tap) + var(--space-2));
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-weight: 500;
+  cursor: pointer;
+}
+.choice-card:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.choice-card:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.choice-card input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.consent h2 {
+  font-size: var(--text-base);
+  margin: 0 0 var(--space-2);
+}
+.consent dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+}
+.consent dt {
+  font-weight: 600;
+}
+.consent dd {
+  margin: 0;
+}
+.inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.btn-danger {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.ok-text {
+  color: var(--ok);
+  font-weight: 600;
+}
+.divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: var(--space-6) 0;
+}
+.field input[readonly] {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.field input,
+.field select,
+.field textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 표 캡션을 제목처럼 */
+table.data caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  padding: var(--space-3) 0 var(--space-2);
+}
+table.data tfoot th,
+table.data tfoot td {
+  font-weight: 700;
+}
+table.data tbody th {
+  font-weight: 500;
+}
+.table-wrap {
+  margin-bottom: var(--space-3);
+}
+.row-cancelled {
+  opacity: 0.55;
+}
+
+/* 관리자 */
+.event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.event-link {
+  display: grid;
+  gap: var(--space-1);
+  text-decoration: none;
+  color: var(--ink);
+}
+.question-card {
+  min-width: 0;
+}
+.option-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.option-row input {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+}
+.field-label {
+  font-weight: 600;
+}
+.problem-list {
+  padding-left: var(--space-4);
+}
+.editor-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+}
+.copy-status {
+  font-size: 13px;
+}
+
+.edit-url {
+  display: block;
+  padding: var(--space-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  word-break: break-all;
+  user-select: all;
+}
