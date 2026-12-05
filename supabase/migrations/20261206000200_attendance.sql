@@ -171,6 +171,7 @@ end $$;
 -- 타 선교부 숫자 제출
 create or replace function public.att_set_count(session uuid, unit uuid, mode text, n int) returns void
 language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
 begin
   perform core_require('count.write', unit);
   insert into att_count(session_id, org_unit_id, mode, count) values (session, unit, att_set_count.mode, n)

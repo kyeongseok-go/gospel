@@ -1,0 +1,202 @@
+/* 출석 모듈 전용 스타일. 색·간격은 tokens.css 의 토큰만 쓴다. */
+.att-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.att-page {
+  padding-bottom: 168px;
+}
+.att-picker {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.att-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.att-chip-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.att-date {
+  margin-bottom: var(--space-3);
+}
+.att-list {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.att-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+.att-row-main {
+  min-height: 56px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-lg);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.att-row-main[data-mode='onsite'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.att-row-main[data-mode='online'] {
+  border: 2px dashed var(--accent);
+  font-weight: 600;
+}
+.att-row-main:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.att-row-main:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.att-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.att-state {
+  flex: none;
+  font-size: var(--text-base);
+}
+.att-more {
+  min-width: var(--tap);
+  min-height: 56px;
+  padding: 0 var(--space-3);
+}
+.att-note {
+  margin-top: var(--space-4);
+}
+.att-counter {
+  text-align: right;
+  font-size: 13px;
+}
+.att-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.att-bar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.att-bar-info {
+  flex: 1;
+  min-width: 0;
+}
+.att-count {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.att-sub {
+  margin: var(--space-1) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-height: 24px;
+}
+.att-submit {
+  flex: none;
+  min-width: 96px;
+}
+.att-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 45%);
+}
+.att-sheet {
+  width: 100%;
+  max-width: 720px;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.att-sheet-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.att-sheet-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.att-sheet-close {
+  border-style: dashed;
+}
+.att-copy {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.att-copy textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+table.att-status caption,
+table.att-week caption {
+  text-align: left;
+  font-weight: 700;
+  padding: var(--space-2) 0;
+}
+table.att-status th[scope='row'],
+table.att-week th[scope='row'] {
+  font-weight: 600;
+}
+.att-note-text {
+  display: block;
+  color: var(--ink-soft);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}

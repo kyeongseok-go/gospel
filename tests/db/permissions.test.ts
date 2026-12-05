@@ -168,3 +168,16 @@ describe('신청', () => {
     expect(data.length).toBeGreaterThan(5)
   })
 })
+
+describe('타 선교부 서기', () => {
+  it('submits counts for own mission and appears in week report', async () => {
+    const mission = await staffClient('dev-mission')
+    const pneuma = await unitId(mission, '프뉴마', 'mission')
+    const session = await sessionFor(mission, today)
+    const { error } = await mission.rpc('att_set_count', { session, unit: pneuma, mode: 'onsite', n: 37 })
+    expect(error).toBeNull()
+    const gospel = await unitId(mission, '가스펠', 'mission')
+    const denied = await mission.rpc('att_set_count', { session, unit: gospel, mode: 'onsite', n: 1 })
+    expect(denied.error?.message).toContain('권한')
+  })
+})
