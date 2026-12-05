@@ -5,7 +5,7 @@ const ROLE_HOME: Record<string, { to: string; label: string }> = {
   leader: { to: '/leader', label: '구역 출석 체크' },
   clerk: { to: '/district', label: '교구 제출 현황' },
   admin: { to: '/admin', label: '관리자 화면' },
-  pastor: { to: '/admin', label: '보고서 보기' },
+  pastor: { to: '/report', label: '출석 보고서 보기' },
   mission_clerk: { to: '/count', label: '예배 인원 제출' },
 }
 
