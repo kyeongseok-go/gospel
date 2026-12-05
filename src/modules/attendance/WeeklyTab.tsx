@@ -3,6 +3,7 @@ import { recentSundays, seoulToday } from '../../core/week'
 import { fetchWeekReport } from './api'
 import { CopyButton } from './CopyButton'
 import { pivotWeekReport } from './pivot'
+import { ReportFormSection } from './ReportFormSection'
 import { buildWeekText, formatDateLabel, formatSeoulStamp } from './texts'
 import type { Tally, WeekReportRow } from './types'
 import './attendance.css'
@@ -137,6 +138,7 @@ export function WeeklyTab({ unit }: { unit: string }) {
           getText={() => buildWeekText({ sunday, table, asOf: formatSeoulStamp(new Date()) })}
         />
       )}
+      {rows && <ReportFormSection sunday={sunday} rows={rows} />}
     </>
   )
 }

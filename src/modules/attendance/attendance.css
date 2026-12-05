@@ -350,3 +350,18 @@ table.att-rollup tfoot td {
 .att-types td {
   white-space: nowrap;
 }
+
+/* 보고 양식(주일·금요·특별 표) */
+.att-report-form {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.att-report-form h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.att-report-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
