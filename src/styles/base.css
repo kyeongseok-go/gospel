@@ -21,3 +21,10 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+a.btn-primary {
+  color: var(--accent-ink);
+}
