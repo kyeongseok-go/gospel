@@ -75,7 +75,7 @@
 - [x] A14 모듈 켜기·끄기: 조직단위별 플래그(DB)와 관리자 화면, 꺼진 모듈은 메뉴·경로·RPC 에서 모두 막힌다 — 출처: HANDOFF
 - [x] A15 자리만 둔 모듈 `games`, `board`, `notice`, `meetup`, `newcomer` 는 선언 파일과 빈 경로만 있고 기능은 없다 — 출처: HANDOFF
 - [x] A16 삭제 없음: 사람은 status(active·visitor·graduated·left), 행사는 archived. `anonymize_person` 이 보유기간 후 이름·연락처를 지우고 집계는 남긴다 — 출처: HANDOFF
-- [ ] A17 규모: 2만 명 시드에서 명단은 서버 검색·페이지 단위로만 받고 전체 다운로드 화면이 없다 — 출처: HANDOFF
+- [x] A17 규모: 2만 명 시드에서 명단은 서버 검색·페이지 단위로만 받고 전체 다운로드 화면이 없다 — 출처: HANDOFF
 
 ## B. forms
 - [ ] B1 행사 개설: 제목·일시·장소·설명, 마감 일시, 정원, 대상(조직단위) — 출처: HANDOFF; 06 Luma, 06 Tally

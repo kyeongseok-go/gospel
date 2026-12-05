@@ -95,8 +95,10 @@ export async function exportPeople(unit: string): Promise<ExportRow[]> {
   return data.map((r) => ({ name: r.name, category: r.category, status: r.status, unitName: r.unit_name, parentName: r.parent_name }))
 }
 
-export async function existingNames(unit: string): Promise<ExistingName[]> {
-  const data = await rpc<{ name: string; unit_name: string }[]>('core_existing_names', { unit })
+/** 파일에 있는 이름만 서버에 물어 대조한다(단위 아래 명단 전체를 받지 않는다). */
+export async function existingNames(unit: string, names: readonly string[]): Promise<ExistingName[]> {
+  if (names.length === 0) return []
+  const data = await rpc<{ name: string; unit_name: string }[]>('core_existing_names', { unit, names })
   return data.map((r) => ({ name: r.name, unitName: r.unit_name }))
 }
 

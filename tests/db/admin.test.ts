@@ -111,3 +111,14 @@ describe('명단 내보내기', () => {
     expect(data.length).toBeGreaterThan(5)
   })
 })
+
+describe('가져오기 미리보기 대조', () => {
+  it('returns only people whose names are in the file', async () => {
+    const admin = await staffClient('dev-admin')
+    const gospel = await unitId(admin, '가스펠', 'mission')
+    const { data, error } = await admin.rpc('core_existing_names', { unit: gospel, names: ['동명가람', '없는이름'] })
+    expect(error).toBeNull()
+    expect(data).toHaveLength(2)
+    expect(data.every((r: { name: string }) => r.name === '동명가람')).toBe(true)
+  })
+})

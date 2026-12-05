@@ -117,6 +117,8 @@ function TabSettings({ sheets, cells, links, setLinks }: {
   )
 }
 
+const MAX_LOOKUP_NAMES = 2000
+
 function ImportBody({ ctx }: { ctx: AdminContext }) {
   const cells = useMemo(() => cellOptions(ctx), [ctx])
   const [sheets, setSheets] = useState<SheetData[] | null>(null)
@@ -131,15 +133,6 @@ function ImportBody({ ctx }: { ctx: AdminContext }) {
   const [links, setLinks] = useState<Record<string, string | null>>({})
   const [version, setVersion] = useState(0)
 
-  useEffect(() => {
-    let alive = true
-    existingNames(ctx.unitId)
-      .then((rows) => alive && setExisting(rows))
-      .catch((e) => alive && setError(errorText(e)))
-    return () => {
-      alive = false
-    }
-  }, [ctx.unitId, version])
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -175,6 +168,22 @@ function ImportBody({ ctx }: { ctx: AdminContext }) {
     if (!sheet || mapping.name === NONE) return []
     return parseColumnRows(sheet.grid, mapping, hasHeader, sheet.name, fallback || undefined)
   }, [sheets, mode, links, sheetName, mapping, hasHeader, fallback])
+
+  // 파일 안의 이름(최대 2000개)만 서버에 물어 대조한다.
+  const fileNames = useMemo(
+    () => [...new Set(raw.map((r) => r.name.trim()).filter((n) => n !== ''))].slice(0, MAX_LOOKUP_NAMES),
+    [raw],
+  )
+  const namesKey = fileNames.join('\n')
+  useEffect(() => {
+    let alive = true
+    existingNames(ctx.unitId, namesKey === '' ? [] : namesKey.split('\n'))
+      .then((rows) => alive && setExisting(rows))
+      .catch((e) => alive && setError(errorText(e)))
+    return () => {
+      alive = false
+    }
+  }, [ctx.unitId, namesKey, version])
 
   const sheet = sheets?.find((s) => s.name === sheetName)
   return (
