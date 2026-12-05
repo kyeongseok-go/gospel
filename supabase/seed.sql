@@ -73,3 +73,7 @@ where o.kind = 'mission' and o.name = '가스펠';
 -- 임기 시드(가짜 기수 이름)
 insert into public.core_term(org_unit_id, name, starts_on)
 select id, '29대', date '2026-01-04' from public.core_org_unit where kind = 'mission' and name = '가스펠';
+
+-- 특별예배 종류(요일은 일요일로 두고 날짜를 골라 쓴다)
+insert into public.att_service_type(org_unit_id, name, weekday, allowed_modes, sort)
+select id, '특별예배', 0, array['onsite','online'], 4 from public.core_org_unit where kind = 'bureau';
