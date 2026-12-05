@@ -2,6 +2,7 @@
 import { ensureSession, friendlyError, rpc, supabase } from '../../lib/supabase'
 import type { QueueItem } from './queue'
 import type { RollupRow } from './rollup'
+import type { ServiceTypePayload } from './serviceTypeForm'
 import type { AbsentRow, MatrixRow, Mode, RosterRow, ServiceType, TrendRow, UnitStatusRow, WeekReportRow } from './types'
 
 export async function fetchServiceTypes(): Promise<ServiceType[]> {
@@ -12,6 +13,42 @@ export async function fetchServiceTypes(): Promise<ServiceType[]> {
     .order('sort')
   if (error) throw new Error(friendlyError(error.message))
   return (data ?? []) as ServiceType[]
+}
+
+export interface ServiceTypeRow extends ServiceType {
+  org_unit_id: string
+}
+
+/** 설정 화면용: 소속 단위까지 포함한 예배 종류 목록. */
+export async function fetchServiceTypeRows(): Promise<ServiceTypeRow[]> {
+  await ensureSession()
+  const { data, error } = await supabase
+    .from('att_service_type')
+    .select('id,name,weekday,allowed_modes,sort,org_unit_id')
+    .order('sort')
+  if (error) throw new Error(friendlyError(error.message))
+  return (data ?? []) as ServiceTypeRow[]
+}
+
+export const saveServiceType = (st: ServiceTypePayload) => rpc<string>('att_save_service_type', { st })
+
+export interface ChildUnit {
+  id: string
+  name: string
+  kind: string
+}
+
+/** 한 단위 바로 아래 단위(교구·구역) 목록. */
+export async function fetchChildUnits(parentId: string): Promise<ChildUnit[]> {
+  await ensureSession()
+  const { data, error } = await supabase
+    .from('core_org_unit')
+    .select('id,name,kind')
+    .eq('parent_id', parentId)
+    .eq('archived', false)
+    .order('sort')
+  if (error) throw new Error(friendlyError(error.message))
+  return (data ?? []) as ChildUnit[]
 }
 
 export const ensureAttendanceSession = (serviceType: string, onDate: string) =>

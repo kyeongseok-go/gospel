@@ -5,18 +5,20 @@ import { AbsentTab } from './AbsentTab'
 import { Gate } from './Gate'
 import { MatrixTab } from './MatrixTab'
 import { RollupTab } from './RollupTab'
+import { ServiceTypesTab } from './ServiceTypesTab'
 import type { ServiceType } from './types'
 import { useCanAdjust } from './useCanAdjust'
 import { WeeklyTab } from './WeeklyTab'
 import './attendance.css'
 
-type TabId = 'weekly' | 'rollup' | 'matrix' | 'absent'
+type TabId = 'weekly' | 'rollup' | 'matrix' | 'absent' | 'types'
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: 'weekly', label: '주간 표' },
   { id: 'rollup', label: '단위별 보고' },
   { id: 'matrix', label: '월간·기간 표' },
   { id: 'absent', label: '연속 결석자' },
+  { id: 'types', label: '예배 종류' },
 ]
 
 export function AdminAttendancePage() {
@@ -28,6 +30,7 @@ function AdminBody({ unit }: { unit: string }) {
   const [tab, setTab] = useState<TabId>('weekly')
   const [types, setTypes] = useState<ServiceType[] | null>(null)
   const [typesError, setTypesError] = useState<string | null>(null)
+  const [typesKey, setTypesKey] = useState(0)
   const canAdjust = useCanAdjust()
   const unitName = me?.roles.find((r) => r.unitId === unit)?.unitName ?? '전체'
 
@@ -40,7 +43,7 @@ function AdminBody({ unit }: { unit: string }) {
     return () => {
       alive = false
     }
-  }, [])
+  }, [typesKey])
 
   return (
     <main className="page">
@@ -77,8 +80,9 @@ function AdminBody({ unit }: { unit: string }) {
           </p>
         )}
         {(tab === 'matrix' || tab === 'absent') && types && types.length === 0 && <p className="muted">등록된 예배가 없어요.</p>}
-        {tab === 'matrix' && types && types.length > 0 && <MatrixTab unit={unit} types={types} />}
+        {tab === 'matrix' && types && types.length > 0 && <MatrixTab key={unit} unit={unit} types={types} />}
         {tab === 'absent' && types && types.length > 0 && <AbsentTab unit={unit} types={types} />}
+        {tab === 'types' && <ServiceTypesTab unit={unit} onSaved={() => setTypesKey((n) => n + 1)} />}
       </div>
     </main>
   )

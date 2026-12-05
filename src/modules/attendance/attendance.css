@@ -326,3 +326,27 @@ table.att-rollup tfoot td {
 .att-adjust-pair select {
   min-width: 0;
 }
+.att-type-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.att-type-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.att-type-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.att-types th,
+.att-types td {
+  white-space: nowrap;
+}

@@ -77,3 +77,9 @@ select id, '29대', date '2026-01-04' from public.core_org_unit where kind = 'mi
 -- 특별예배 종류(요일은 일요일로 두고 날짜를 골라 쓴다)
 insert into public.att_service_type(org_unit_id, name, weekday, allowed_modes, sort)
 select id, '특별예배', 0, array['onsite','online'], 4 from public.core_org_unit where kind = 'bureau';
+
+-- 국 현장계수 입력용 개발 계정(토큰 dev-bureau-count, PIN 1234)
+insert into public.core_staff(id, label, token_hash, pin_hash) values
+  ('00000000-0000-0000-0000-00000000000f', '개발 국 서기', encode(extensions.digest('dev-bureau-count','sha256'),'hex'), extensions.crypt('1234', extensions.gen_salt('bf')));
+insert into public.core_staff_role
+select '00000000-0000-0000-0000-00000000000f', id, 'mission_clerk' from public.core_org_unit where kind = 'bureau';

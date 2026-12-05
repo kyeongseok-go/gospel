@@ -1,7 +1,9 @@
-import { useCallback, useState } from 'react'
-import { errorMessage, fetchUnregistered } from './api'
+import { useCallback, useEffect, useState } from 'react'
+import { errorMessage, fetchEvent, fetchUnregistered } from './api'
+import { CopyButton } from './CopyButton'
 import { usePolling } from './hooks'
 import type { DistrictCount, UnregisteredRow } from './types'
+import { unregisteredAnnouncement } from './unregisteredText'
 
 interface UnregisteredPanelProps {
   eventId: string
@@ -15,10 +17,24 @@ export function UnregisteredPanel({ eventId, districts, pollMs }: UnregisteredPa
   const [rows, setRows] = useState<UnregisteredRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const [asOf, setAsOf] = useState(() => new Date())
+  const [eventTitle, setEventTitle] = useState('')
+  // 안내 문구에 넣을 행사명. 못 불러와도 문구는 행사명 없이 만들어진다.
+  useEffect(() => {
+    let alive = true
+    fetchEvent(eventId)
+      .then((ev) => alive && setEventTitle(ev?.title ?? ''))
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [eventId])
+
   const refresh = useCallback(async () => {
     if (!districtId) return
     try {
       setRows(await fetchUnregistered(eventId, districtId))
+      setAsOf(new Date())
       setError(null)
     } catch (err) {
       setError(errorMessage(err))
@@ -52,6 +68,19 @@ export function UnregisteredPanel({ eventId, districts, pollMs }: UnregisteredPa
       {error && (
         <p role="alert" className="error">
           {error}
+        </p>
+      )}
+      {districtId && rows && (
+        <p>
+          <CopyButton
+            label="미신청자 안내 문구 복사"
+            text={unregisteredAnnouncement({
+              eventTitle,
+              districtName: districts.find((d) => d.districtId === districtId)?.name ?? '',
+              names: rows.map((r) => r.name),
+              at: asOf,
+            })}
+          />
         </p>
       )}
       {districtId && rows && rows.length === 0 && <p className="muted">모두 신청했어요.</p>}

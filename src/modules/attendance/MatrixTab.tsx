@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { seoulToday } from '../../core/week'
-import { fetchMatrix } from './api'
+import { fetchChildUnits, fetchMatrix, type ChildUnit } from './api'
 import { MAX_RANGE_DAYS, pivotMatrix, presetRange, validateRange } from './matrix'
 import { ServiceTypeSelect } from './ServiceTypeSelect'
 import { supabase } from '../../lib/supabase'
@@ -26,14 +26,28 @@ function TallyCell({ tally }: { tally: Tally }) {
 }
 
 /** 탭 (b) 월간·기간 표: 교구 × 날짜 매트릭스(최대 26주). */
-export function MatrixTab({ unit, types }: { unit: string; types: readonly ServiceType[] }) {
+export function MatrixTab({ unit: rootUnit, types }: { unit: string; types: readonly ServiceType[] }) {
   const today = useMemo(() => seoulToday(), [])
+  // 표 위에서 고른 하위 단위(교구·구역). 비우면 현재 단위 그대로 조회한다.
+  const [pickedUnit, setPickedUnit] = useState('')
+  const [children, setChildren] = useState<ChildUnit[]>([])
+  const unit = pickedUnit || rootUnit
   const [typeId, setTypeId] = useState<string | null>(types[0]?.id ?? null)
   const [preset, setPreset] = useState<Preset>('4')
   const [customFrom, setCustomFrom] = useState('')
   const [customTo, setCustomTo] = useState(today)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    fetchChildUnits(rootUnit)
+      .then((list) => alive && setChildren(list))
+      .catch(() => alive && setChildren([]))
+    return () => {
+      alive = false
+    }
+  }, [rootUnit])
 
   const [term, setTerm] = useState<Term | null>(null)
   useEffect(() => {
@@ -78,6 +92,19 @@ export function MatrixTab({ unit, types }: { unit: string; types: readonly Servi
 
   return (
     <>
+      {children.length > 0 && (
+        <div className="field att-date">
+          <label htmlFor="att-matrix-unit">교구/구역 고르기</label>
+          <select id="att-matrix-unit" value={pickedUnit} onChange={(e) => setPickedUnit(e.target.value)}>
+            <option value="">전체 (현재 단위)</option>
+            {children.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <ServiceTypeSelect id="att-matrix-type" types={types} value={typeId} onChange={setTypeId} />
       <div className="field att-date">
         <label htmlFor="att-matrix-range">기간</label>
