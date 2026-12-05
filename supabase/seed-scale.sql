@@ -21,4 +21,4 @@ begin
     end loop;
   end loop;
 end $$;
-analyze;
+analyze public.core_person; analyze public.core_membership; analyze public.core_org_unit;
