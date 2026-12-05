@@ -49,12 +49,14 @@ begin
     ('00000000-0000-0000-0000-00000000000a', '개발 관리자', encode(extensions.digest('dev-admin','sha256'),'hex'), extensions.crypt('1234', extensions.gen_salt('bf'))),
     ('00000000-0000-0000-0000-00000000000b', '개발 교구 서기', encode(extensions.digest('dev-clerk','sha256'),'hex'), extensions.crypt('1234', extensions.gen_salt('bf'))),
     ('00000000-0000-0000-0000-00000000000c', '개발 구역장', encode(extensions.digest('dev-leader','sha256'),'hex'), extensions.crypt('1234', extensions.gen_salt('bf'))),
-    ('00000000-0000-0000-0000-00000000000d', '개발 타 선교부 서기', encode(extensions.digest('dev-mission','sha256'),'hex'), extensions.crypt('1234', extensions.gen_salt('bf')));
+    ('00000000-0000-0000-0000-00000000000d', '개발 타 선교부 서기', encode(extensions.digest('dev-mission','sha256'),'hex'), extensions.crypt('1234', extensions.gen_salt('bf'))),
+    ('00000000-0000-0000-0000-00000000000e', '개발 국 목회자', encode(extensions.digest('dev-bureau','sha256'),'hex'), extensions.crypt('1234', extensions.gen_salt('bf')));
   insert into core_staff_role values
     ('00000000-0000-0000-0000-00000000000a', gospel, 'admin'),
     ('00000000-0000-0000-0000-00000000000b', first_district, 'clerk'),
     ('00000000-0000-0000-0000-00000000000c', first_cell, 'leader'),
-    ('00000000-0000-0000-0000-00000000000d', (select id from core_org_unit where name = '프뉴마'), 'mission_clerk');
+    ('00000000-0000-0000-0000-00000000000d', (select id from core_org_unit where name = '프뉴마'), 'mission_clerk'),
+    ('00000000-0000-0000-0000-00000000000e', bureau, 'pastor');
 
   insert into frm_event(id, org_unit_id, title, description, questions, capacity) values
     ('00000000-0000-0000-0000-0000000000e1', gospel, '성령대망회 차량 신청', '갈 때 이동수단과 귀가 하차 지역을 알려 주세요.',
