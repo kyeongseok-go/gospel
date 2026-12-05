@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+test-results
+playwright-report
+.env*
+!.env.production.local.example
+.DS_Store
+.claude/context-snapshots/
+supabase/.temp
+supabase/.branches
