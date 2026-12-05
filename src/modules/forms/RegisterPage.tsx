@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { errorMessage, fetchDistricts, fetchEvent } from './api'
+import { errorMessage, fetchClosedOptions, fetchDistricts, fetchEvent } from './api'
+import type { FullOptionMap } from './optionCapacity'
 import { RegisterForm } from './RegisterForm'
 import { loadStoredToken } from './storage'
 import type { District, EventRow } from './types'
@@ -8,7 +9,7 @@ import type { District, EventRow } from './types'
 type LoadState =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'ready'; event: EventRow; districts: District[]; loadedAt: number }
+  | { kind: 'ready'; event: EventRow; districts: District[]; loadedAt: number; closedOptions: FullOptionMap }
 
 function isClosed(event: EventRow, now: number): boolean {
   return event.deadline !== null && now > Date.parse(event.deadline)
@@ -31,8 +32,8 @@ export function RegisterPage() {
       try {
         const event = await fetchEvent(eventId)
         if (!event) throw new Error('행사를 찾을 수 없어요. 링크를 다시 확인해 주세요')
-        const districts = await fetchDistricts(event.org_unit_id)
-        if (alive) setState({ kind: 'ready', event, districts, loadedAt: Date.now() })
+        const [districts, closedOptions] = await Promise.all([fetchDistricts(event.org_unit_id), fetchClosedOptions(event)])
+        if (alive) setState({ kind: 'ready', event, districts, loadedAt: Date.now(), closedOptions })
       } catch (err) {
         if (alive) setState({ kind: 'error', message: errorMessage(err) })
       }
@@ -62,7 +63,7 @@ export function RegisterPage() {
     )
   }
 
-  const { event, districts, loadedAt } = state
+  const { event, districts, loadedAt, closedOptions } = state
   const closed = isClosed(event, loadedAt)
   return (
     <main className="page">
@@ -81,7 +82,7 @@ export function RegisterPage() {
           신청이 마감됐어요. 이미 신청했다면 받은 수정 링크로 확인할 수 있어요.
         </p>
       ) : (
-        <RegisterForm event={event} districts={districts} />
+        <RegisterForm event={event} districts={districts} closedOptions={closedOptions} />
       )}
     </main>
   )

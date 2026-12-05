@@ -4,6 +4,7 @@ import {
   formatAsOf,
   matchLabel,
   statusLabel,
+  summaryErrorText,
   toDistrictRows,
   toOptionGroups,
 } from './summary'
@@ -101,5 +102,26 @@ describe('라벨', () => {
     expect(matchLabel('matched').text).toBe('명단 일치')
     expect(matchLabel('unlisted').tone).toBe('warn')
     expect(matchLabel('ambiguous').text).toBe('동명이인 확인')
+  })
+})
+
+describe('summaryErrorText', () => {
+  it('권한 오류는 현황판 링크가 꺼진 것으로 안내한다', () => {
+    expect(summaryErrorText('권한이 없습니다')).toBe('현황판 링크가 꺼져 있어요. 행사를 연 분에게 다시 열어 달라고 부탁해 주세요')
+  })
+
+  it('다른 오류는 그대로 둔다', () => {
+    expect(summaryErrorText('통신이 끊겼어요')).toBe('통신이 끊겼어요')
+  })
+})
+
+describe('toOptionGroups 정원', () => {
+  it('질문에 정원이 있으면 선택지 행에 싣는다', () => {
+    const qs: Question[] = [{ id: 'go', type: 'choice', label: '갈 때', options: ['버스', '자차'], optionCapacity: { 버스: 3 } }]
+    const groups = toOptionGroups([{ questionId: 'go', option: '버스', count: 2 }], qs)
+    expect(groups[0].rows).toEqual([
+      { option: '버스', count: 2, capacity: 3 },
+      { option: '자차', count: 0 },
+    ])
   })
 })

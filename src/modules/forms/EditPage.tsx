@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { errorMessage, fetchDistricts, fetchEvent, fetchMyRegistration, updateMyRegistration } from './api'
+import { errorMessage, fetchClosedOptions, fetchDistricts, fetchEvent, fetchMyRegistration, updateMyRegistration } from './api'
+import { fullSelectionErrors, type FullOptionMap } from './optionCapacity'
 import { normalizeAnswers, toDraft, validateAnswers } from './answers'
 import { QuestionFields } from './QuestionFields'
 import { clearStoredToken, loadStoredToken } from './storage'
@@ -11,6 +12,7 @@ interface Loaded {
   registration: MyRegistration
   event: EventRow
   districtName: string
+  closedOptions: FullOptionMap
 }
 
 /** /r/:token — 수정 링크로 들어온 본인이 답을 고치거나 신청을 취소한다. */
@@ -31,10 +33,14 @@ export function EditPage() {
         const registration = await fetchMyRegistration(token)
         const event = await fetchEvent(registration.eventId)
         if (!event) throw new Error('행사를 찾을 수 없어요')
-        const districts = await fetchDistricts(event.org_unit_id)
+        const [districts, closedOptions] = await Promise.all([
+          fetchDistricts(event.org_unit_id),
+          // 내가 잡고 있는 자리는 마감으로 막지 않는다(신청 상태일 때만 집계에 들어 있다).
+          fetchClosedOptions(event, registration.status === 'registered' ? registration.answers : {}),
+        ])
         if (!alive) return
         const districtName = districts.find((d) => d.id === registration.districtId)?.name ?? ''
-        setLoaded({ registration, event, districtName })
+        setLoaded({ registration, event, districtName, closedOptions })
         setDraft(toDraft(event.questions, registration.answers))
         setCancelled(registration.status === 'cancelled')
       } catch (err) {
@@ -66,7 +72,7 @@ export function EditPage() {
     )
   }
 
-  const { registration, event, districtName } = loaded
+  const { registration, event, districtName, closedOptions } = loaded
 
   function setAnswer(id: string, value: DraftValue) {
     setDraft((prev) => ({ ...prev, [id]: value }))
@@ -74,7 +80,7 @@ export function EditPage() {
   }
 
   async function save() {
-    const errors = validateAnswers(event.questions, draft)
+    const errors = { ...validateAnswers(event.questions, draft), ...fullSelectionErrors(event.questions, draft, closedOptions) }
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
       setMessage({ kind: 'error', text: '답하지 않았거나 잘못된 답이 있어요' })
@@ -139,7 +145,14 @@ export function EditPage() {
         }}
         noValidate
       >
-        <QuestionFields questions={event.questions} draft={draft} errors={fieldErrors} onChange={setAnswer} idPrefix="edit-q" />
+        <QuestionFields
+          questions={event.questions}
+          draft={draft}
+          errors={fieldErrors}
+          onChange={setAnswer}
+          idPrefix="edit-q"
+          closedOptions={closedOptions}
+        />
         {message && (
           <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? 'error' : 'ok-text'}>
             {message.text}

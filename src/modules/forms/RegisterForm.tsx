@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { errorMessage, registerFor } from './api'
 import { normalizeAnswers, validateAnswers } from './answers'
 import { ConsentBox } from './ConsentBox'
+import { fullSelectionErrors, type FullOptionMap } from './optionCapacity'
 import { QuestionFields } from './QuestionFields'
 import { RegistrationDone } from './RegistrationDone'
 import { saveStoredToken } from './storage'
@@ -13,11 +14,13 @@ const LAST4_PATTERN = /^\d{4}$/
 interface RegisterFormProps {
   event: EventRow
   districts: readonly District[]
+  /** 정원이 찬 선택지. 없으면 모두 열려 있다. */
+  closedOptions?: FullOptionMap
 }
 
 type Completed = Extract<RegisterResult, { ok: true }>
 
-export function RegisterForm({ event, districts }: RegisterFormProps) {
+export function RegisterForm({ event, districts, closedOptions = {} }: RegisterFormProps) {
   const [districtId, setDistrictId] = useState('')
   const [name, setName] = useState('')
   const [draft, setDraft] = useState<Draft>({})
@@ -39,7 +42,7 @@ export function RegisterForm({ event, districts }: RegisterFormProps) {
 
   /** 서버에 보내기 전에 막을 수 있는 입력 오류를 모은다. */
   function collectErrors(): { general: string | null; fields: Record<string, string> } {
-    const fields = validateAnswers(event.questions, draft)
+    const fields = { ...validateAnswers(event.questions, draft), ...fullSelectionErrors(event.questions, draft, closedOptions) }
     if (!districtId) return { general: '교구를 골라 주세요', fields }
     if (name.trim() === '') return { general: '이름을 적어 주세요', fields }
     if (name.trim().length > MAX_NAME_LENGTH) return { general: `이름은 ${MAX_NAME_LENGTH}자까지예요`, fields }
@@ -118,7 +121,14 @@ export function RegisterForm({ event, districts }: RegisterFormProps) {
           />
         </div>
       )}
-      <QuestionFields questions={event.questions} draft={draft} errors={fieldErrors} onChange={setAnswer} idPrefix="reg-q" />
+      <QuestionFields
+        questions={event.questions}
+        draft={draft}
+        errors={fieldErrors}
+        onChange={setAnswer}
+        idPrefix="reg-q"
+        closedOptions={closedOptions}
+      />
       <ConsentBox />
       <div className="field consent-check">
         <label className="choice-card">

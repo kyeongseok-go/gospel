@@ -9,6 +9,7 @@ export type QuestionsAction =
   | { type: 'addOption'; id: string }
   | { type: 'setOption'; id: string; index: number; value: string }
   | { type: 'removeOption'; id: string; index: number }
+  | { type: 'setOptionCapacity'; id: string; option: string; value: string }
 
 export const QUESTION_TYPE_LABELS: Readonly<Record<QuestionType, string>> = {
   choice: '하나 고르기',
@@ -37,8 +38,41 @@ function mapQuestion(questions: readonly Question[], id: string, change: (q: Que
   return questions.map((q) => (q.id === id ? change(q) : q))
 }
 
+function withoutCapacity(question: Question): Question {
+  const { optionCapacity: _dropped, ...rest } = question
+  return rest
+}
+
+/** 정원 한 칸을 넣거나(양의 정수) 뺀다(그 밖의 값). 새 질문을 돌려준다. */
+function setCapacity(question: Question, option: string, value: string): Question {
+  const text = value.trim()
+  const count = /^\d+$/.test(text) ? Number(text) : 0
+  const { [option]: _removed, ...others } = question.optionCapacity ?? {}
+  const next = count >= 1 ? { ...others, [option]: count } : others
+  return Object.keys(next).length === 0 ? withoutCapacity(question) : { ...question, optionCapacity: next }
+}
+
+/** 선택지 이름이 바뀌면 정원 열쇠도 같이 옮긴다. */
+function renameCapacity(question: Question, from: string, to: string): Question {
+  const current = question.optionCapacity
+  if (!current || !(from in current) || from === to) return question
+  const { [from]: count, ...others } = current
+  return { ...question, optionCapacity: { ...others, [to]: count } }
+}
+
+/** 저장 직전: 선택지 이름을 다듬고, 남아 있는 선택지의 정원만 둔다. */
+export function cleanOptionCapacity(question: Question): Question {
+  const current = question.optionCapacity
+  if (!current) return question
+  const trimmed = (question.options ?? []).map((o) => o.trim())
+  const entries = Object.entries(current)
+    .map(([option, count]) => [option.trim(), count] as const)
+    .filter(([option]) => trimmed.includes(option))
+  return entries.length === 0 ? withoutCapacity(question) : { ...question, optionCapacity: Object.fromEntries(entries) }
+}
+
 function retype(question: Question, questionType: QuestionType): Question {
-  const { options: _dropped, ...rest } = question
+  const { options: _dropped, optionCapacity: _droppedCapacity, ...rest } = question
   if (!hasOptions(questionType)) return { ...rest, type: questionType }
   return { ...rest, type: questionType, options: question.options ?? defaultOptions() }
 }
@@ -68,10 +102,20 @@ export function questionsReducer(state: readonly Question[], action: QuestionsAc
       return mapQuestion(state, action.id, (q) => withOptions(q, (o) => [...o, `옵션 ${o.length + 1}`]))
     case 'setOption':
       return mapQuestion(state, action.id, (q) =>
-        withOptions(q, (o) => o.map((value, i) => (i === action.index ? action.value : value))),
+        renameCapacity(
+          withOptions(q, (o) => o.map((value, i) => (i === action.index ? action.value : value))),
+          q.options?.[action.index] ?? '',
+          action.value,
+        ),
       )
     case 'removeOption':
-      return mapQuestion(state, action.id, (q) => withOptions(q, (o) => o.filter((_, i) => i !== action.index)))
+      return mapQuestion(state, action.id, (q) => {
+        const removed = q.options?.[action.index]
+        const next = withOptions(q, (o) => o.filter((_, i) => i !== action.index))
+        return removed === undefined ? next : setCapacity(next, removed, '')
+      })
+    case 'setOptionCapacity':
+      return mapQuestion(state, action.id, (q) => setCapacity(q, action.option, action.value))
   }
 }
 
@@ -86,6 +130,8 @@ export function validateQuestions(questions: readonly Question[]): string[] {
     if (options.length < MIN_OPTIONS) problems.push(`${no}은 선택지가 ${MIN_OPTIONS}개 이상 필요해요`)
     if (options.some((o) => o === '')) problems.push(`${no}에 빈 선택지가 있어요`)
     if (new Set(options).size !== options.length) problems.push(`${no}의 선택지가 겹쳐요`)
+    const badCapacity = Object.values(question.optionCapacity ?? {}).some((n) => !Number.isInteger(n) || n < 1)
+    if (badCapacity) problems.push(`${no}의 선택지 정원은 1 이상의 정수여야 해요`)
   })
   return problems
 }

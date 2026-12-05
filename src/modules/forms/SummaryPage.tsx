@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { errorMessage, fetchEvent, fetchSummary } from './api'
 import { usePolling } from './hooks'
 import { SummaryTables } from './SummaryTables'
-import { formatAsOf } from './summary'
+import { formatAsOf, summaryErrorText } from './summary'
 import type { EventRow, EventSummary } from './types'
 
 const SUMMARY_POLL_MS = 15_000
@@ -36,7 +36,7 @@ export function SummaryPage() {
       setSummary(await fetchSummary(eventId))
       setError(null)
     } catch (err) {
-      setError(errorMessage(err))
+      setError(summaryErrorText(errorMessage(err)))
     }
   }, [eventId])
   usePolling(refresh, SUMMARY_POLL_MS)

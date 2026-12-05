@@ -1,3 +1,4 @@
+import { cleanOptionCapacity } from './questions'
 import type { EventRow, Question } from './types'
 
 export interface EventForm {
@@ -68,7 +69,9 @@ export function validateEventForm(form: EventForm): Record<string, string> {
 
 export function toSavePayload(form: EventForm, orgUnitId: string, eventId?: string): SavePayload {
   const questions = form.questions.map((q) =>
-    q.options ? { ...q, label: q.label.trim(), options: q.options.map((o) => o.trim()) } : { ...q, label: q.label.trim() },
+    cleanOptionCapacity(
+      q.options ? { ...q, label: q.label.trim(), options: q.options.map((o) => o.trim()) } : { ...q, label: q.label.trim() },
+    ),
   )
   const payload: SavePayload = {
     orgUnitId,

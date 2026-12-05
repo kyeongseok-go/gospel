@@ -181,3 +181,87 @@ table.data tbody th {
   word-break: break-all;
   user-select: all;
 }
+
+/* 선택지 정원·마감 */
+.choice-closed {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.full-badge {
+  margin-left: var(--space-2);
+}
+.option-row:has(.capacity-input) {
+  grid-template-columns: minmax(0, 1fr) 4.5rem auto;
+}
+.option-row .capacity-input {
+  min-width: 0;
+}
+
+/* 신청 표 관리 */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.filter-bar select {
+  min-height: var(--tap);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+table.data select {
+  min-height: var(--tap);
+  max-width: 100%;
+  font: inherit;
+}
+table.data input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+.bulk-bar {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+}
+.row-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 8rem;
+}
+/* 넓은 표 안에서도 편집 패널은 화면 폭 안에 머물게 한다 */
+.row-editor,
+.reissued {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: min(26rem, calc(100vw - 3rem));
+}
+.export-actions {
+  margin-top: var(--space-2);
+}
+.unanswered-list {
+  padding-left: var(--space-4);
+}
+.flags-title {
+  margin-top: 0;
+}
+/* 관리 모드 표는 열이 많아 좁은 화면에서 눌리지 않게 최소 폭을 주고, 표 안에서만 가로로 민다 */
+table.data-manage {
+  min-width: 46rem;
+}
+table.data-manage tbody th {
+  white-space: nowrap;
+}
+table.data-manage td {
+  vertical-align: top;
+}

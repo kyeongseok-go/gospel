@@ -7,6 +7,8 @@ export interface Question {
   label: string
   options?: string[]
   required?: boolean
+  /** 선택지별 정원(선택). 없는 선택지는 정원 없음. 서버는 jsonb 로 그대로 저장한다. */
+  optionCapacity?: Record<string, number>
 }
 
 /** 입력칸이 들고 있는 원본 값. choice/text/number/date 는 문자열, multi 는 문자열 배열. */
@@ -28,6 +30,9 @@ export interface EventRow {
   questions: Question[]
   deadline: string | null
   capacity: number | null
+  /** 집계 전용 링크(/s/:id) 공개 여부. 오래된 응답에는 없을 수 있다. */
+  public_summary?: boolean
+  archived?: boolean
 }
 
 export interface District {

@@ -76,3 +76,18 @@ export function toDraft(questions: readonly Question[], answers: Answers): Draft
   }
   return result
 }
+
+/** 관리자가 고칠 때의 검사. 필수 답이 비어 있어도 저장은 되고, 형식만 본다. */
+export function validateAdminAnswers(questions: readonly Question[], draft: Draft): Record<string, string> {
+  return validateAnswers(
+    questions.map((q) => ({ ...q, required: false })),
+    draft,
+  )
+}
+
+/** 고친 답으로 덮되, 지금 질문에 없는 옛 답은 지킨다(서버는 answers 를 통째로 바꾼다). */
+export function mergeAdminAnswers(questions: readonly Question[], existing: Answers, draft: Draft): Answers {
+  const ids = new Set(questions.map((q) => q.id))
+  const kept = Object.fromEntries(Object.entries(existing).filter(([id]) => !ids.has(id)))
+  return { ...kept, ...normalizeAnswers(questions, draft) }
+}

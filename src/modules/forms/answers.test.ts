@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeAnswers, toDraft, validateAnswers } from './answers'
+import { mergeAdminAnswers, normalizeAnswers, toDraft, validateAdminAnswers, validateAnswers } from './answers'
 import type { Question } from './types'
 
 const questions: Question[] = [
@@ -83,5 +83,41 @@ describe('toDraft', () => {
 
   it('답이 없는 질문은 비워 둔다', () => {
     expect(toDraft(questions, {})).toEqual({})
+  })
+})
+
+describe('mergeAdminAnswers', () => {
+  const qs: Question[] = [
+    { id: 'q1', type: 'choice', label: '차', options: ['버스', '자차'], required: true },
+    { id: 'q2', type: 'number', label: '인원' },
+  ]
+
+  it('고친 답으로 덮고, 지금 질문에 없는 옛 답은 지키며, 빈 답은 뺀다', () => {
+    const existing = { q1: '버스', q2: 3, old: '옛 질문의 답' }
+    const result = mergeAdminAnswers(qs, existing, { q1: '자차', q2: '' })
+    expect(result).toEqual({ q1: '자차', old: '옛 질문의 답' })
+    expect(existing).toEqual({ q1: '버스', q2: 3, old: '옛 질문의 답' })
+  })
+
+  it('숫자 질문은 숫자로 바꾼다', () => {
+    expect(mergeAdminAnswers(qs, {}, { q2: '4' })).toEqual({ q2: 4 })
+  })
+})
+
+describe('validateAdminAnswers', () => {
+  const qs: Question[] = [
+    { id: 'q1', type: 'choice', label: '차', options: ['버스'], required: true },
+    { id: 'q2', type: 'number', label: '인원' },
+  ]
+
+  it('필수 답이 비어 있어도 관리자는 저장할 수 있다', () => {
+    expect(validateAdminAnswers(qs, {})).toEqual({})
+  })
+
+  it('형식이 틀리면 오류를 돌려준다', () => {
+    expect(validateAdminAnswers(qs, { q1: '없는 선택지', q2: 'abc' })).toEqual({
+      q1: '목록에 없는 선택이에요',
+      q2: '숫자로 적어 주세요',
+    })
   })
 })

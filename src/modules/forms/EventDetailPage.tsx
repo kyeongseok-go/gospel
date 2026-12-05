@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AdminGate } from './AdminGate'
 import { errorMessage, fetchEvent, fetchRegistrations, fetchSummary } from './api'
 import { EventEditor } from './EventEditor'
 import { useCan, usePolling } from './hooks'
-import { RegistrationsTable } from './RegistrationsTable'
+import { EventFlagsPanel } from './EventFlagsPanel'
+import { RegistrationsPanel } from './RegistrationsPanel'
 import { ShareLinks } from './ShareLinks'
 import { SummaryTables } from './SummaryTables'
+import { UnansweredPanel } from './UnansweredPanel'
 import { UnregisteredPanel } from './UnregisteredPanel'
 import { formatAsOf } from './summary'
 import type { EventRow, EventSummary, RegistrationRow } from './types'
@@ -19,6 +21,7 @@ function Body({ eventId }: { eventId: string }) {
   const [summary, setSummary] = useState<EventSummary | null>(null)
   const [rows, setRows] = useState<RegistrationRow[]>([])
   const [error, setError] = useState<string | null>(null)
+  const navigate = useNavigate()
   const canManage = useCan('forms.manage', event?.org_unit_id ?? null)
 
   const [reloadKey, setReloadKey] = useState(0)
@@ -67,10 +70,23 @@ function Body({ eventId }: { eventId: string }) {
         <>
           <p className="muted">{formatAsOf(summary.asOf)} · 4초마다 자동 갱신</p>
           <SummaryTables summary={summary} questions={event.questions} optionsHeading="선택지별 인원 (호차별 탑승 수요)" />
-          <h2 className="section-title">신청자</h2>
-          <RegistrationsTable rows={rows} questions={event.questions} />
+          <RegistrationsPanel
+            event={event}
+            rows={rows}
+            districts={summary.byDistrict.map((d) => ({ id: d.districtId, name: d.name }))}
+            canManage={canManage}
+            onChanged={refresh}
+          />
+          <UnansweredPanel questions={event.questions} rows={rows} />
           <UnregisteredPanel eventId={eventId} districts={summary.byDistrict} pollMs={ADMIN_POLL_MS} />
           <ShareLinks eventId={eventId} unitId={event.org_unit_id} />
+          {canManage && (
+            <EventFlagsPanel
+              event={event}
+              onChanged={() => setReloadKey((n) => n + 1)}
+              onArchived={() => navigate(`/admin?unit=${event.org_unit_id}`)}
+            />
+          )}
         </>
       ) : (
         !error && (

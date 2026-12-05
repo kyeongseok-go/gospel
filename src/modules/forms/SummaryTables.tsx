@@ -60,7 +60,7 @@ export function SummaryTables({ summary, questions, optionsHeading = '선택지�
               <tr>
                 <th scope="col">선택지</th>
                 <th scope="col" className="num">
-                  인원
+                  인원{group.rows.some((r) => r.capacity !== undefined) && '/정원'}
                 </th>
               </tr>
             </thead>
@@ -68,7 +68,10 @@ export function SummaryTables({ summary, questions, optionsHeading = '선택지�
               {group.rows.map((row) => (
                 <tr key={row.option}>
                   <th scope="row">{row.option}</th>
-                  <td className="num">{row.count}</td>
+                  <td className="num">
+                    {row.capacity === undefined ? row.count : `${row.count}/${row.capacity}`}
+                    {row.capacity !== undefined && row.count >= row.capacity && <span className="badge badge-warn full-badge">마감</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>

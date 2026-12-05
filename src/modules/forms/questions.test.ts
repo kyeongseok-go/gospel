@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { questionsReducer, validateQuestions } from './questions'
+import { cleanOptionCapacity, questionsReducer, validateQuestions } from './questions'
 import type { Question } from './types'
 
 function freeze<T>(value: T): T {
@@ -94,5 +94,52 @@ describe('validateQuestions', () => {
 
   it('문제가 없으면 빈 배열이다', () => {
     expect(validateQuestions(base)).toEqual([])
+  })
+})
+
+describe('선택지 정원', () => {
+  const base: Question[] = [{ id: 'q1', type: 'choice', label: '차', options: ['버스', '자차'] }]
+
+  it('setOptionCapacity 는 숫자를 넣고 새 배열을 돌려준다', () => {
+    const next = questionsReducer(base, { type: 'setOptionCapacity', id: 'q1', option: '버스', value: '12' })
+    expect(next[0].optionCapacity).toEqual({ 버스: 12 })
+    expect(base[0].optionCapacity).toBeUndefined()
+  })
+
+  it('비우거나 0·숫자 아님이면 정원을 지운다', () => {
+    const withCap = questionsReducer(base, { type: 'setOptionCapacity', id: 'q1', option: '버스', value: '5' })
+    for (const value of ['', '0', 'abc']) {
+      const next = questionsReducer(withCap, { type: 'setOptionCapacity', id: 'q1', option: '버스', value })
+      expect(next[0].optionCapacity).toBeUndefined()
+    }
+  })
+
+  it('선택지 이름을 바꾸면 정원도 따라간다', () => {
+    const withCap = questionsReducer(base, { type: 'setOptionCapacity', id: 'q1', option: '버스', value: '5' })
+    const next = questionsReducer(withCap, { type: 'setOption', id: 'q1', index: 0, value: '대형버스' })
+    expect(next[0].optionCapacity).toEqual({ 대형버스: 5 })
+  })
+
+  it('선택지를 지우면 정원도 지운다', () => {
+    const withCap = questionsReducer(base, { type: 'setOptionCapacity', id: 'q1', option: '버스', value: '5' })
+    const next = questionsReducer(withCap, { type: 'removeOption', id: 'q1', index: 0 })
+    expect(next[0].optionCapacity).toBeUndefined()
+  })
+
+  it('선택형이 아닌 유형으로 바꾸면 정원을 버린다', () => {
+    const withCap = questionsReducer(base, { type: 'setOptionCapacity', id: 'q1', option: '버스', value: '5' })
+    const next = questionsReducer(withCap, { type: 'setType', id: 'q1', questionType: 'text' })
+    expect(next[0]).not.toHaveProperty('optionCapacity')
+  })
+
+  it('cleanOptionCapacity 는 남은 선택지만 두고 이름을 다듬는다', () => {
+    const q: Question = { id: 'q1', type: 'choice', label: '차', options: [' 버스 ', '자차'], optionCapacity: { ' 버스 ': 4, 사라진: 2 } }
+    expect(cleanOptionCapacity(q).optionCapacity).toEqual({ 버스: 4 })
+    expect(cleanOptionCapacity({ ...q, optionCapacity: { 사라진: 2 } })).not.toHaveProperty('optionCapacity')
+  })
+
+  it('validateQuestions 는 정원이 1 미만이거나 정수가 아니면 알려 준다', () => {
+    const bad: Question[] = [{ id: 'q1', type: 'choice', label: '차', options: ['버스', '자차'], optionCapacity: { 버스: 1.5 } }]
+    expect(validateQuestions(bad).join(' ')).toContain('정원')
   })
 })

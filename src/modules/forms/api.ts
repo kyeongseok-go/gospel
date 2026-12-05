@@ -6,10 +6,12 @@ import type {
   EventSummary,
   MyRegistration,
   RegisterResult,
+  RegistrationStatus,
   RegistrationRow,
   UnregisteredRow,
 } from './types'
 import type { SavePayload } from './eventForm'
+import { fullOptionMap, type FullOptionMap } from './optionCapacity'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -84,12 +86,46 @@ export function fetchSummary(eventId: string): Promise<EventSummary> {
   return rpc<EventSummary>('frm_summary', { event: eventId })
 }
 
+/**
+ * 선택지 정원이 있는 행사만 집계를 받아 이미 찬 선택지를 계산한다. 집계를 못 받으면(현황판이 꺼짐 등)
+ * 마감 표시 없이 신청을 받는다 — 서버가 정원을 강제하지 않으므로 화면 안내일 뿐이다.
+ */
+export async function fetchClosedOptions(event: EventRow, own: Answers = {}): Promise<FullOptionMap> {
+  if (!event.questions.some((q) => q.optionCapacity)) return {}
+  try {
+    return fullOptionMap(event.questions, (await fetchSummary(event.id)).byOption, own)
+  } catch {
+    return {}
+  }
+}
+
 export async function fetchRegistrations(eventId: string): Promise<RegistrationRow[]> {
   return (await rpc<RegistrationRow[] | null>('frm_registrations', { event: eventId })) ?? []
 }
 
 export async function fetchUnregistered(eventId: string, districtId: string): Promise<UnregisteredRow[]> {
   return (await rpc<UnregisteredRow[] | null>('frm_unregistered', { event: eventId, district: districtId })) ?? []
+}
+
+export interface AdminPatch {
+  status?: RegistrationStatus
+  paid?: boolean
+  answers?: Answers
+}
+
+/** 관리자: 신청 한 건의 상태·회비·답변을 고친다. */
+export async function adminUpdateRegistration(registrationId: string, patch: AdminPatch): Promise<void> {
+  await rpc<null>('frm_admin_update', { registration: registrationId, patch })
+}
+
+/** 관리자: 수정 링크를 새로 발급한다. 새 토큰은 이 응답에서만 볼 수 있다. */
+export function reissueEditLink(registrationId: string): Promise<string> {
+  return rpc<string>('frm_reissue_edit_link', { registration: registrationId })
+}
+
+/** 관리자: 집계 전용 링크·보관 상태를 바꾼다. null 은 그대로 둔다. */
+export async function setEventFlags(eventId: string, flags: { publicSummary: boolean | null; archived: boolean | null }): Promise<void> {
+  await rpc<null>('frm_set_event_flags', { event: eventId, public_summary: flags.publicSummary, archived: flags.archived })
 }
 
 export function saveEvent(payload: SavePayload): Promise<string> {

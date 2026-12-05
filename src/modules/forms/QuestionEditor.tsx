@@ -51,6 +51,16 @@ export function QuestionEditor({ questions, dispatch }: QuestionEditorProps) {
                         dispatch({ type: 'setOption', id: question.id, index: optionIndex, value: e.target.value })
                       }
                     />
+                    <input
+                      className="capacity-input"
+                      inputMode="numeric"
+                      placeholder="정원"
+                      aria-label={`${no}번 질문 선택지 ${optionIndex + 1} 정원`}
+                      value={question.optionCapacity?.[option] ?? ''}
+                      onChange={(e) =>
+                        dispatch({ type: 'setOptionCapacity', id: question.id, option, value: e.target.value.replace(/\D/g, '') })
+                      }
+                    />
                     <button
                       type="button"
                       className="btn"
@@ -61,6 +71,7 @@ export function QuestionEditor({ questions, dispatch }: QuestionEditorProps) {
                     </button>
                   </div>
                 ))}
+                <p className="muted">정원은 비워 두면 제한이 없어요. 가득 차면 신청 화면에서 "마감"으로 막혀요.</p>
                 <button type="button" className="btn" onClick={() => dispatch({ type: 'addOption', id: question.id })}>
                   선택지 추가
                 </button>
