@@ -42,3 +42,28 @@ export interface Tally {
   onsite: number
   online: number
 }
+
+/** att_matrix 한 줄: 교구 × 날짜 */
+export interface MatrixRow {
+  district_id: string
+  district_name: string
+  date: string
+  onsite: number
+  online: number
+}
+
+/** att_person_trend 한 줄: 회차 하나에서 그 사람의 기록 */
+export interface TrendRow {
+  date: string
+  service_name: string
+  mode: Mode | null
+  reason: string | null
+}
+
+/** att_consecutive_absent 한 줄 */
+export interface AbsentRow {
+  person_id: string
+  name: string
+  cell_name: string
+  missed: number
+}

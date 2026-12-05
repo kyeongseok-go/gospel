@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useLongPress } from './useLongPress'
 import { MODE_LABEL } from './texts'
 import type { RosterRow } from './types'
@@ -6,15 +7,18 @@ import './attendance.css'
 interface Props {
   row: RosterRow
   readOnly: boolean
+  /** 이 화면에서 적은 결석 사유(서버 명단에는 사유가 없다). */
+  reason?: string
   onToggle: () => void
   onOpenSheet: () => void
 }
 
 /** 명단 한 줄. 탭 = 현장 토글, 길게 누르기 또는 "구분" = 현장/온라인/해제 선택. */
-export function RosterItem({ row, readOnly, onToggle, onOpenSheet }: Props) {
+export function RosterItem({ row, readOnly, reason, onToggle, onOpenSheet }: Props) {
   const press = useLongPress(onOpenSheet)
   const stateId = `att-state-${row.person_id}`
-  const stateText = row.mode ? `✓ ${MODE_LABEL[row.mode]}` : '미입력'
+  const stateText = row.mode ? `✓ ${MODE_LABEL[row.mode]}` : reason ? `미입력 · ${reason}` : '미입력'
+  const trendTo = `/attendance/person/${row.person_id}?name=${encodeURIComponent(row.name)}`
   return (
     <li className="att-row">
       <button
@@ -30,7 +34,7 @@ export function RosterItem({ row, readOnly, onToggle, onOpenSheet }: Props) {
       >
         <span className="att-name">
           {row.name}
-          {row.status === 'visitor' && <small className="muted"> 방문</small>}
+          {row.status === 'visitor' && <small className="badge att-new"> 새가족</small>}
         </span>
         <span id={stateId} className="att-state">
           {stateText}
@@ -45,6 +49,9 @@ export function RosterItem({ row, readOnly, onToggle, onOpenSheet }: Props) {
       >
         구분
       </button>
+      <Link className="att-trend-link" to={trendTo} aria-label={`${row.name} 추이 보기`}>
+        추이
+      </Link>
     </li>
   )
 }

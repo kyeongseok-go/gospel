@@ -200,3 +200,91 @@ table.att-week th[scope='row'] {
   font-weight: 400;
   overflow-wrap: anywhere;
 }
+.att-new {
+  margin-left: var(--space-1);
+  color: inherit;
+  border-color: currentColor;
+  font-weight: 600;
+}
+.att-row {
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+}
+.att-trend-link {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--accent);
+}
+.att-visitor {
+  margin-bottom: var(--space-4);
+}
+.att-visitor-row,
+.att-reason-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+.att-visitor-row input,
+.att-reason-row input {
+  min-width: 0;
+}
+.att-hint {
+  display: block;
+  font-size: 13px;
+}
+.att-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.att-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.att-range input {
+  min-width: 0;
+}
+.att-online {
+  color: var(--ink-soft);
+}
+.att-legend {
+  font-size: 13px;
+}
+table.att-matrix caption,
+table.att-trend caption,
+table.att-absent caption {
+  text-align: left;
+  font-weight: 700;
+  padding: var(--space-2) 0;
+}
+table.att-matrix th[scope='row'],
+table.att-trend th[scope='row'],
+table.att-absent th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+table.att-matrix tfoot th,
+table.att-matrix tfoot td {
+  font-weight: 700;
+}
+table.att-matrix tr.att-stat th,
+table.att-matrix tr.att-stat td {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+table.att-trend td[data-mode='onsite'] {
+  font-weight: 700;
+}
+table.att-trend td[data-mode='online'] {
+  font-style: italic;
+}
+table.att-trend td[data-mode='none'] {
+  color: var(--ink-soft);
+}

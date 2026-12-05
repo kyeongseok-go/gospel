@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { fetchRoster, fetchUnitStatus, submitCell } from './api'
+import { addVisitor, fetchRoster, fetchUnitStatus, setAbsenceReason, submitCell } from './api'
 import { attendanceOutbox } from './attendanceOutbox'
 import { Gate } from './Gate'
 import { ModeSheet } from './ModeSheet'
@@ -11,6 +11,7 @@ import { ServicePicker } from './ServicePicker'
 import { formatSeoulTime } from './texts'
 import type { Mode, RosterRow } from './types'
 import { useServiceChoice } from './useServiceChoice'
+import { VisitorForm } from './VisitorForm'
 import './attendance.css'
 
 const NOTE_MAX = 500
@@ -55,6 +56,8 @@ function LeaderBody({ unit }: { unit: string }) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [sheetFor, setSheetFor] = useState<string | null>(null)
+  // 서버 명단에는 사유가 없어서, 이 화면에서 적은 사유만 회차별로 기억해 보여 준다.
+  const [reasons, setReasons] = useState<Readonly<Record<string, string>>>({})
   const queue = useSyncExternalStore(attendanceOutbox.subscribe, attendanceOutbox.getSnapshot)
 
   // 재시도 큐 가동: 시작 시 남은 것을 보내고, 'online' 이벤트와 5초마다 다시 보낸다.
@@ -111,6 +114,19 @@ function LeaderBody({ unit }: { unit: string }) {
     attendanceOutbox.enqueue({ session: current.session, person: personId, mode })
   }
 
+  const reasonKey = (personId: string) => `${sessionId}|${personId}`
+
+  async function saveReason(personId: string, reason: string) {
+    if (!current) return
+    await setAbsenceReason(current.session, personId, reason)
+    setReasons((prev) => ({ ...prev, [reasonKey(personId)]: reason }))
+  }
+
+  async function addNewcomer(name: string) {
+    await addVisitor(unit, name)
+    await refresh()
+  }
+
   async function submit() {
     if (!current) return
     setBusy(true)
@@ -164,23 +180,29 @@ function LeaderBody({ unit }: { unit: string }) {
               key={row.person_id}
               row={row}
               readOnly={readOnly}
+              reason={reasons[reasonKey(row.person_id)]}
               onToggle={() => setMode(row.person_id, nextTapMode(row.mode, allowed))}
               onOpenSheet={() => setSheetFor(row.person_id)}
             />
           ))}
         </ul>
       )}
+      {current && <VisitorForm onAdd={addNewcomer} />}
       {current && (
         <div className="field att-note">
           <label htmlFor="att-note">특이사항 (선택)</label>
           <textarea
             id="att-note"
+            aria-describedby="att-note-hint"
             rows={3}
             maxLength={NOTE_MAX}
             value={note}
             disabled={readOnly}
             onChange={(e) => setNote(e.target.value)}
           />
+          <span id="att-note-hint" className="muted att-hint">
+            연락처는 적지 마세요.
+          </span>
           <span className="muted att-counter">
             {note.length}/{NOTE_MAX}
           </span>
@@ -190,6 +212,8 @@ function LeaderBody({ unit }: { unit: string }) {
         <ModeSheet
           row={sheetRow}
           allowed={allowed}
+          reason={reasons[reasonKey(sheetRow.person_id)]}
+          onSaveReason={readOnly ? undefined : (reason) => saveReason(sheetRow.person_id, reason)}
           onPick={(mode) => {
             setMode(sheetRow.person_id, mode)
             setSheetFor(null)

@@ -1,7 +1,7 @@
 // 출석 RPC 호출 한 곳. 화면은 이 함수만 부른다.
 import { ensureSession, friendlyError, rpc, supabase } from '../../lib/supabase'
 import type { QueueItem } from './queue'
-import type { Mode, RosterRow, ServiceType, UnitStatusRow, WeekReportRow } from './types'
+import type { AbsentRow, MatrixRow, Mode, RosterRow, ServiceType, TrendRow, UnitStatusRow, WeekReportRow } from './types'
 
 export async function fetchServiceTypes(): Promise<ServiceType[]> {
   await ensureSession()
@@ -33,3 +33,19 @@ export const fetchWeekReport = (unit: string, sunday: string) =>
 
 export const saveCount = (session: string, unit: string, mode: Mode, n: number) =>
   rpc<void>('att_set_count', { session, unit, mode, n })
+
+export const addVisitor = (cell: string, personName: string) =>
+  rpc<string>('att_add_visitor', { cell, person_name: personName })
+
+/** 사유를 비우면 서버가 기록을 지운다. */
+export const setAbsenceReason = (session: string, person: string, reason: string) =>
+  rpc<void>('att_set_absence', { session, person, reason })
+
+export const fetchPersonTrend = (person: string, weeks: number) =>
+  rpc<TrendRow[]>('att_person_trend', { person, weeks })
+
+export const fetchMatrix = (unit: string, serviceType: string, fromDate: string, toDate: string) =>
+  rpc<MatrixRow[]>('att_matrix', { unit, service_type: serviceType, from_date: fromDate, to_date: toDate })
+
+export const fetchConsecutiveAbsent = (unit: string, serviceType: string, minWeeks: number) =>
+  rpc<AbsentRow[]>('att_consecutive_absent', { unit, service_type: serviceType, min_weeks: minWeeks })
