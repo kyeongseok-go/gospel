@@ -85,6 +85,7 @@ begin
   if e.id is null then raise exception '행사를 찾을 수 없습니다'; end if;
   if e.deadline is not null and now() > e.deadline then raise exception '신청이 마감됐습니다'; end if;
   if not core_is_within(district, e.org_unit_id) then raise exception '이 행사의 대상 교구가 아닙니다'; end if;
+  perform core_require_module(district, 'forms');
   select * into mt from frm_match_person(district, person_name, nullif(last4, ''));
   if mt.match = 'ambiguous' and coalesce(last4, '') = '' then
     return jsonb_build_object('ok', false, 'needLast4', true);

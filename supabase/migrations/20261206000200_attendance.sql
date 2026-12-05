@@ -86,6 +86,7 @@ begin
   select m.org_unit_id into cell from core_membership m where m.person_id = person and m.valid_to is null;
   if cell is null then raise exception '소속이 없는 사람입니다'; end if;
   perform core_require('attendance.write', cell);
+  perform core_require_module(cell, 'attendance');
   select date into d from att_session where id = session;
   if d is null then raise exception '회차가 없습니다'; end if;
   if d < current_date - 42 then raise exception '6주가 지난 기록은 고칠 수 없습니다'; end if;
@@ -103,6 +104,7 @@ create or replace function public.att_submit(session uuid, cell uuid, note text)
 language plpgsql security definer set search_path = public as $$
 begin
   perform core_require('attendance.submit', cell);
+  perform core_require_module(cell, 'attendance');
   insert into att_submission(session_id, cell_id, staff_id, note)
     values (session, cell, core_current_staff(), nullif(trim(note), ''))
     on conflict (session_id, cell_id) do update

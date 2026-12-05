@@ -61,3 +61,9 @@ begin
      '[{"id":"go","type":"choice","label":"갈 때 이동수단","options":["교회 버스","자차","대중교통"],"required":true},
        {"id":"back","type":"choice","label":"귀가 하차 지역","options":["1호차 노선","2호차 노선","3호차 노선","하차 안 함"],"required":true}]', 120);
 end $$;
+
+-- 구분 목록 시드(설정 가능한 목록의 기본값)
+insert into public.core_category(org_unit_id, name, sort)
+select o.id, x.n, x.ord::int from public.core_org_unit o,
+  unnest(array['구역장','부구역장','실장','부실장','실원','부부','커플','새가족','파송','미정착','교역자']) with ordinality as x(n, ord)
+where o.kind = 'mission' and o.name = '가스펠';
