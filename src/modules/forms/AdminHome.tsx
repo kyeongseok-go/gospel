@@ -42,6 +42,10 @@ function AdminHomeBody({ unitId }: { unitId: string }) {
       </div>
       <p>
         <Link to={`/admin/attendance?unit=${unitId}`}>출석 주간 표</Link>
+        {' · '}
+        <Link to={`/studio?unit=${unitId}`}>이미지·내보내기</Link>
+        {' · '}
+        <Link to={`/admin/core?unit=${unitId}`}>명단·링크·조직 관리</Link>
       </p>
       <h2 className="section-title">행사</h2>
       {error && (

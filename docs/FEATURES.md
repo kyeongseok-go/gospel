@@ -67,29 +67,29 @@
 - [ ] A6 구역 이동·졸업·이탈은 사람의 status 값과 기간 있는 소속 이력으로 처리하고, 이동해도 과거 출석 집계는 변하지 않는다 — 출처: HANDOFF
 - [ ] A7 명단을 CSV·엑셀로 내보낸다(범위는 `can()` 이 허용한 조직단위까지) — 출처: 06 Breeze, 06 브랜치스
 - [ ] A8 리더 링크 발급·끊기: 개인 링크 + 자동 생성 4자리 PIN(관리자 화면에만 표시), 끊으면 즉시 무효, 재발급 가능 — 출처: HANDOFF
-- [ ] A9 `claim_invite(token, pin)`: PIN 해시 저장, 5회 실패 시 잠금, staff 당 기기 3대, 브라우저 저장소가 지워지면 링크+PIN 재입력 — 출처: HANDOFF
+- [x] A9 `claim_invite(token, pin)`: PIN 해시 저장, 5회 실패 시 잠금, staff 당 기기 3대, 브라우저 저장소가 지워지면 링크+PIN 재입력 — 출처: HANDOFF
 - [ ] A10 역할 지정: staff × 조직단위로 여러 역할, 상위 단위 역할은 하위를 포함, `staff.person_id` 는 nullable — 출처: HANDOFF
-- [ ] A11 `can(actor, action, scope)` 단일 함수가 모든 권한을 판정하고, 역할×행동×범위 표 테스트가 있다 — 출처: HANDOFF
+- [x] A11 `can(actor, action, scope)` 단일 함수가 모든 권한을 판정하고, 역할×행동×범위 표 테스트가 있다 — 출처: HANDOFF
 - [ ] A12 변경 기록: 모든 쓰기가 누가·언제·무엇을 남기고 관리자가 조회한다 — 출처: HANDOFF
-- [ ] A13 쓰기는 RPC 한 경로이고 테이블 직접 쓰기는 RLS 로 거부된다 — 출처: HANDOFF
+- [x] A13 쓰기는 RPC 한 경로이고 테이블 직접 쓰기는 RLS 로 거부된다 — 출처: HANDOFF
 - [ ] A14 모듈 켜기·끄기: 조직단위별 플래그(DB)와 관리자 화면, 꺼진 모듈은 메뉴·경로·RPC 에서 모두 막힌다 — 출처: HANDOFF
-- [ ] A15 자리만 둔 모듈 `games`, `board`, `notice`, `meetup`, `newcomer` 는 선언 파일과 빈 경로만 있고 기능은 없다 — 출처: HANDOFF
+- [x] A15 자리만 둔 모듈 `games`, `board`, `notice`, `meetup`, `newcomer` 는 선언 파일과 빈 경로만 있고 기능은 없다 — 출처: HANDOFF
 - [ ] A16 삭제 없음: 사람은 status(active·visitor·graduated·left), 행사는 archived. `anonymize_person` 이 보유기간 후 이름·연락처를 지우고 집계는 남긴다 — 출처: HANDOFF
 - [ ] A17 규모: 2만 명 시드에서 명단은 서버 검색·페이지 단위로만 받고 전체 다운로드 화면이 없다 — 출처: HANDOFF
 
 ## B. forms
 - [ ] B1 행사 개설: 제목·일시·장소·설명, 마감 일시, 정원, 대상(조직단위) — 출처: HANDOFF; 06 Luma, 06 Tally
 - [ ] B2 질문 유형 5종(단답·선택·복수선택·숫자·날짜), 선택지마다 정원을 둘 수 있다 — 출처: HANDOFF; 05 현행 시트
-- [ ] B3 로그인 없는 신청: 교구 선택 + 이름, 같은 교구에 동명이인이 있을 때만 구분값(전화 뒷 4자리 또는 구역)을 추가로 묻는다 — 출처: HANDOFF; 05 현행 시트; 06 Google Forms
+- [x] B3 로그인 없는 신청: 교구 선택 + 이름, 같은 교구에 동명이인이 있을 때만 구분값(전화 뒷 4자리 또는 구역)을 추가로 묻는다 — 출처: HANDOFF; 05 현행 시트; 06 Google Forms
 - [ ] B4 신청자 대조: 정확히 한 명과 맞을 때만 자동 연결, 0명·2명 이상이면 "명단 외/확인 필요"로 받고 관리자가 연결하며, 익명에게 명단 검색 결과를 돌려주지 않는다 — 출처: HANDOFF
-- [ ] B5 중복 신청 차단: 행사당 한 사람 한 신청 — 출처: HANDOFF; 06 Google Forms, 06 Tally
+- [x] B5 중복 신청 차단: 행사당 한 사람 한 신청 — 출처: HANDOFF; 06 Google Forms, 06 Tally
 - [ ] B6 제출 후 확인 화면에 접수 내용과 수정 링크를 보여 주고 기기에 저장한다. 분실 시 관리자가 재발급한다 — 출처: HANDOFF; 06 Google Forms, 06 Tally
-- [ ] B7 본인 수정·취소 링크: 로그인 없이 신청 내용을 고치거나 취소한다 — 출처: HANDOFF; 06 Google Forms, 06 Luma
+- [x] B7 본인 수정·취소 링크: 로그인 없이 신청 내용을 고치거나 취소한다 — 출처: HANDOFF; 06 Google Forms, 06 Luma
 - [ ] B8 상태 신청·대기·취소: 정원이 차면 대기로 받고(대기자는 정원에 세지 않음) 취소가 나면 대기자가 순서대로 자동 승급한다 — 출처: HANDOFF; 06 Luma, 06 Planning Center Registrations(자동 승급은 근거 약함)
 - [ ] B9 정원·마감 일시가 되면 자동 마감하고 마감 안내문을 보여 준다 — 출처: HANDOFF; 06 Tally, 06 Luma, 06 Planning Center Registrations
-- [ ] B10 교구별 실시간 현황(총원·교구별·질문별 보기)이 5초 안에 갱신된다 — 출처: HANDOFF; 06 Google Forms, 06 네이버 폼, 06 Planning Center Registrations
+- [x] B10 교구별 실시간 현황(총원·교구별·질문별 보기)이 5초 안에 갱신된다 — 출처: HANDOFF; 06 Google Forms, 06 네이버 폼, 06 Planning Center Registrations
 - [ ] B11 선택지별 인원·선택지별 명단·선택지별 정원 대비 현황을 보여 준다(예: 호차별) — 출처: HANDOFF; 05 현행 시트
-- [ ] B12 미신청자 목록: 대상 명단에서 신청하지 않은 사람을 교구별로 보여 준다 — 출처: HANDOFF; 06 Luma, 06 Breeze
+- [x] B12 미신청자 목록: 대상 명단에서 신청하지 않은 사람을 교구별로 보여 준다 — 출처: HANDOFF; 06 Luma, 06 Breeze
 - [ ] B13 상태별·미응답 필터와 일괄 처리(승인·취소·회비 체크) — 출처: 06 Luma, 06 Breeze
 - [ ] B14 회비 수동 체크: 온라인 결제 없이 납부 여부만 기록한다 — 출처: HANDOFF; 06 Planning Center Registrations
 - [ ] B15 표에서 수정: 관리자가 신청 표 안에서 답변·상태를 바로 고치고 변경 기록이 남는다 — 출처: HANDOFF
@@ -104,18 +104,18 @@
 
 ## C. attendance
 - [ ] C1 예배 종류 설정: 금요성령대망회(현장·온라인), 주일 대예배·5부 현장·5부 온라인, 특별예배. 종류마다 허용 mode 를 둔다 — 출처: HANDOFF; 05 현행 시트
-- [ ] C2 예배 회차 = 종류 × 날짜. 주차는 월~일(Asia/Seoul)이고 그 주 일요일 날짜로 식별하며 같은 날 대예배와 5부를 둘 다 기록할 수 있다 — 출처: HANDOFF; 05 현행 시트
-- [ ] C3 현장/온라인은 예배가 아니라 출석의 속성이다: 출석 한 행 = (회차, 사람, 당시 구역, mode), 한 사람 한 회차 한 행 — 출처: HANDOFF; 06 현행 앱
-- [ ] C4 탭 한 번으로 현장 출석, 길게 눌러 구분 선택, 다시 탭하면 해제된다 — 출처: HANDOFF; 06 Planning Center
-- [ ] C5 리더는 링크+PIN 으로 들어와 자기 구역 명단만 보고 입력한다(범위 밖은 `can()` 이 거부) — 출처: HANDOFF; 06 Planning Center, 06 ChurchTrac
-- [ ] C6 구역별 [제출]: 제출 전 미탭은 결석이 아닌 "미입력", 전원 결석도 제출로 인정한다 — 출처: HANDOFF
-- [ ] C7 지난 회차를 열어 입력하고, 제출 후 6주 안에는 수정할 수 있으며 "수정됨"이 표시된다 — 출처: HANDOFF; 06 Planning Center, 06 현행 앱
+- [x] C2 예배 회차 = 종류 × 날짜. 주차는 월~일(Asia/Seoul)이고 그 주 일요일 날짜로 식별하며 같은 날 대예배와 5부를 둘 다 기록할 수 있다 — 출처: HANDOFF; 05 현행 시트
+- [x] C3 현장/온라인은 예배가 아니라 출석의 속성이다: 출석 한 행 = (회차, 사람, 당시 구역, mode), 한 사람 한 회차 한 행 — 출처: HANDOFF; 06 현행 앱
+- [x] C4 탭 한 번으로 현장 출석, 길게 눌러 구분 선택, 다시 탭하면 해제된다 — 출처: HANDOFF; 06 Planning Center
+- [x] C5 리더는 링크+PIN 으로 들어와 자기 구역 명단만 보고 입력한다(범위 밖은 `can()` 이 거부) — 출처: HANDOFF; 06 Planning Center, 06 ChurchTrac
+- [x] C6 구역별 [제출]: 제출 전 미탭은 결석이 아닌 "미입력", 전원 결석도 제출로 인정한다 — 출처: HANDOFF
+- [x] C7 지난 회차를 열어 입력하고, 제출 후 6주 안에는 수정할 수 있으며 "수정됨"이 표시된다 — 출처: HANDOFF; 06 Planning Center, 06 현행 앱
 - [ ] C8 새가족·방문자를 이름으로 추가하면 visitor 로 만들어 그 구역 소속으로 세고 합계에 별도 표시하며, 관리자가 정식 명단으로 승격한다 — 출처: HANDOFF; 06 Planning Center, 06 브랜치스, 06 ChurchTrac
 - [ ] C9 결석 사유(선택)를 남길 수 있다 — 출처: HANDOFF; 06 Planning Center(사유 UI 는 미확인)
-- [ ] C10 낙관적 반영과 재시도 큐: 탭은 즉시 화면에 반영되고, 전송 실패 시 재시도하며 끊김 상태를 화면에 표시한다 — 출처: HANDOFF
-- [ ] C11 교구 서기 화면: 구역별 제출 여부와 교구 합계 — 출처: HANDOFF
+- [x] C10 낙관적 반영과 재시도 큐: 탭은 즉시 화면에 반영되고, 전송 실패 시 재시도하며 끊김 상태를 화면에 표시한다 — 출처: HANDOFF
+- [x] C11 교구 서기 화면: 구역별 제출 여부와 교구 합계 — 출처: HANDOFF
 - [ ] C12 회차별 특이사항 메모 500자(연락처를 적지 않도록 안내) — 출처: HANDOFF; 06 Planning Center, 06 현행 앱
-- [ ] C13 미제출 구역 독촉 문구를 복사한다 — 출처: HANDOFF
+- [x] C13 미제출 구역 독촉 문구를 복사한다 — 출처: HANDOFF
 - [ ] C14 구역 → 교구 → 선교부 → 국 합계가 개인 출석에서 자동 파생된다 — 출처: HANDOFF
 - [ ] C15 합계는 `attendance_count(session, org_unit, mode, count, source: derived|manual)` 한 곳에서 읽는다 — 출처: HANDOFF
 - [ ] C16 조직단위·예배 종류별 보정 인원 + 사유를 데이터로 두고 보고서에 반영한다 — 출처: 05 현행 시트
@@ -128,17 +128,17 @@
 - [ ] C23 연속 결석자 목록(기준 주수 설정). 알림 발송은 하지 않는다 — 출처: HANDOFF; 06 Breeze, 06 브랜치스, 06 Planning Center
 
 ## D. studio
-- [ ] D1 템플릿 5종: 신청자 명단, 신청 현황판, 주간 출석 보고, 조·방·차량 배정표, 일정 포스터 — 출처: HANDOFF
-- [ ] D2 템플릿을 실제 데이터에 묶어 미리보기를 보여 준 뒤 PNG 로 저장한다 — 출처: HANDOFF
-- [ ] D3 모든 이미지·복사 텍스트에 "기준 시각"을 찍고, 최신 데이터로 1탭에 다시 뽑는다 — 출처: HANDOFF
-- [ ] D4 관리자 화면에서 주간 출석 보고서와 신청자 명단 PNG 가 각각 클릭 3회 안에 나온다 — 출처: HANDOFF
+- [x] D1 템플릿 5종: 신청자 명단, 신청 현황판, 주간 출석 보고, 조·방·차량 배정표, 일정 포스터 — 출처: HANDOFF
+- [x] D2 템플릿을 실제 데이터에 묶어 미리보기를 보여 준 뒤 PNG 로 저장한다 — 출처: HANDOFF
+- [x] D3 모든 이미지·복사 텍스트에 "기준 시각"을 찍고, 최신 데이터로 1탭에 다시 뽑는다 — 출처: HANDOFF
+- [x] D4 관리자 화면에서 주간 출석 보고서와 신청자 명단 PNG 가 각각 클릭 3회 안에 나온다 — 출처: HANDOFF
 - [ ] D5 배정표 이미지는 호차별 탑승 명단이 첫 용도이며 수동 배정 결과를 그대로 그린다 — 출처: HANDOFF; 05 현행 시트
-- [ ] D6 일정 포스터는 고정 템플릿 2~3종(1종 먼저)이고 자유 편집 기능은 없다 — 출처: HANDOFF
-- [ ] D7 현황판 이미지와 집계 전용 링크 화면에는 이름·연락처가 들어가지 않는다 — 출처: HANDOFF
+- [x] D6 일정 포스터는 고정 템플릿 2~3종(1종 먼저)이고 자유 편집 기능은 없다 — 출처: HANDOFF
+- [x] D7 현황판 이미지와 집계 전용 링크 화면에는 이름·연락처가 들어가지 않는다 — 출처: HANDOFF
 - [ ] D8 한글 폰트 서브셋을 이미지에 임베딩하고 iOS 사파리에서 실측해 깨짐이 없다 — 출처: HANDOFF
-- [ ] D9 표를 엑셀(SheetJS CE 0.20.3) 또는 BOM CSV 로 내보낸다 — 출처: HANDOFF; 06 Planning Center Registrations, 06 Tally
+- [x] D9 표를 엑셀(SheetJS CE 0.20.3) 또는 BOM CSV 로 내보낸다 — 출처: HANDOFF; 06 Planning Center Registrations, 06 Tally
 - [ ] D10 단톡방용 텍스트(현황·미제출·미신청)를 복사한다 — 출처: HANDOFF; 06 브랜치스
-- [ ] D11 이미지·내보내기 범위는 `can()` 이 허용한 조직단위까지만이다 — 출처: HANDOFF
+- [x] D11 이미지·내보내기 범위는 `can()` 이 허용한 조직단위까지만이다 — 출처: HANDOFF
 
 ## 일부러 뺀 것
 HANDOFF 에서 정한 것
