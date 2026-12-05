@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AdminGate } from './AdminGate'
+import { AssignSection } from './assign/AssignSection'
 import { errorMessage, fetchEvent, fetchRegistrations, fetchSummary } from './api'
 import { EventEditor } from './EventEditor'
 import { useCan, usePolling } from './hooks'
@@ -9,6 +10,7 @@ import { RegistrationsPanel } from './RegistrationsPanel'
 import { ShareLinks } from './ShareLinks'
 import { SummaryTables } from './SummaryTables'
 import { UnansweredPanel } from './UnansweredPanel'
+import { UnrepliedPanel } from './UnrepliedPanel'
 import { UnregisteredPanel } from './UnregisteredPanel'
 import { formatAsOf } from './summary'
 import type { EventRow, EventSummary, RegistrationRow } from './types'
@@ -77,7 +79,9 @@ function Body({ eventId }: { eventId: string }) {
             canManage={canManage}
             onChanged={refresh}
           />
+          <AssignSection eventId={eventId} rows={rows} districtOrder={summary.byDistrict.map((d) => d.districtId)} canManage={canManage} />
           <UnansweredPanel questions={event.questions} rows={rows} />
+          {event.kind === 'reply' && <UnrepliedPanel event={event} pollMs={ADMIN_POLL_MS} />}
           <UnregisteredPanel eventId={eventId} districts={summary.byDistrict} pollMs={ADMIN_POLL_MS} />
           <ShareLinks eventId={eventId} unitId={event.org_unit_id} />
           {canManage && (

@@ -1,0 +1,72 @@
+/* 배정 섹션: 390px 에서도 가로로 넘치지 않게 줄바꿈한다. */
+.assign-loads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.assign-load {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.assign-people {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: grid;
+}
+.assign-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.assign-person.is-changed {
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-2);
+}
+.assign-who {
+  min-width: 0;
+  flex: 1 1 8rem;
+  overflow-wrap: anywhere;
+}
+.assign-who small {
+  display: block;
+  color: var(--ink-soft);
+}
+.assign-person select {
+  flex: 0 1 11rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+.assign-names {
+  width: 100%;
+  min-height: 7rem;
+  font: inherit;
+}
+.assign-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.assign-row > .field {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.assign-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+}

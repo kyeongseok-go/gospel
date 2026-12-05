@@ -20,6 +20,7 @@ export type AnswerValue = string | string[] | number
 export type Answers = Record<string, AnswerValue>
 
 export type RegistrationStatus = 'registered' | 'waitlist' | 'cancelled'
+export type EventKind = 'event' | 'reply'
 export type MatchState = 'matched' | 'unlisted' | 'ambiguous'
 
 export interface EventRow {
@@ -33,6 +34,13 @@ export interface EventRow {
   /** 집계 전용 링크(/s/:id) 공개 여부. 오래된 응답에는 없을 수 있다. */
   public_summary?: boolean
   archived?: boolean
+  /** 행사 일시(ISO). 없으면 미정. */
+  starts_at?: string | null
+  place?: string | null
+  /** 정원이 차면 대기 없이 마감 */
+  close_when_full?: boolean
+  /** 'reply' 는 교구별 회신 받기 */
+  kind?: EventKind
 }
 
 export interface District {

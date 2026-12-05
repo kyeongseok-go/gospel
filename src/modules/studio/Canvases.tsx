@@ -200,8 +200,8 @@ const Pair = ({ onsite, online }: { onsite: number; online: number }) => (
 
 function Boarding({ data, stamp }: { data: Extract<StudioData, { kind: 'boarding' }>; stamp: string }) {
   return (
-    <Frame kicker={`호차·조 배정표${data.question ? ` · ${data.question.label}` : ''}`} title={data.event.title} stamp={stamp}>
-      {!data.question && <p className="std-empty">이 행사에는 고를 수 있는 질문이 없어요.</p>}
+    <Frame kicker={`호차·조 배정표${data.assignedLabel ?? data.question?.label ? ` · ${data.assignedLabel ?? data.question?.label}` : ''}`} title={data.event.title} stamp={stamp}>
+      {!data.question && !data.assignedLabel && <p className="std-empty">이 행사에는 고를 수 있는 질문이 없어요.</p>}
       <Columns items={data.groups} weight={(g) => g.members.length + 3}>
         {(group) => (
           <section key={group.option} className="std-block">

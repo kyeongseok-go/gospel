@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 // 반응형(가로 넘침 0)과 axe(라이트·다크)를 주요 화면에서 훑는다.
 const WIDTHS = [320, 375, 768, 1024, 1440]
+// 폭마다 화면 8개 × 라이트·다크 axe 를 돌려 30초 기본 한도로는 병렬 실행 때 빠듯하다.
+test.setTimeout(60_000)
 const EVENT = '00000000-0000-0000-0000-0000000000e1'
 
 async function claim(page: Page, token: string) {

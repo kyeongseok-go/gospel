@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { errorMessage, registerFor } from './api'
 import { normalizeAnswers, validateAnswers } from './answers'
 import { ConsentBox } from './ConsentBox'
+import { isFullClosedError } from './eventRules'
 import { fullSelectionErrors, type FullOptionMap } from './optionCapacity'
 import { QuestionFields } from './QuestionFields'
 import { RegistrationDone } from './RegistrationDone'
@@ -75,7 +76,8 @@ export function RegisterForm({ event, districts, closedOptions = {} }: RegisterF
       saveStoredToken(event.id, result.editToken)
       setDone(result)
     } catch (err) {
-      setFormError(errorMessage(err))
+      const message = errorMessage(err)
+      setFormError(isFullClosedError(message) ? '정원이 차서 마감됐어요' : message)
     } finally {
       setBusy(false)
     }

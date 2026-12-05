@@ -42,4 +42,8 @@ describe('tableTitleOf', () => {
   it('falls back to the event title for event templates', () => {
     expect(tableTitleOf({ kind: 'poster', event, link: 'x' })).toBe('성령대망회')
   })
+  it('uses the assigned label for the boarding sheet when manual groups exist', () => {
+    const sheets = sheetsOf({ kind: 'boarding', event, question: null, questions: [], groups: [], assignedLabel: '차량' }, STAMP)
+    expect(sheets[0].rows[0][0]).toContain('(차량)')
+  })
 })

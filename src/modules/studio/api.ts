@@ -2,6 +2,8 @@
 import { recentSundays, seoulToday } from '../../core/week'
 import { fetchWeekReport } from '../attendance/api'
 import { pivotWeekReport } from '../attendance/pivot'
+import { fetchGroups } from '../forms/assign/api'
+import { assignedChoiceGroups } from './assigned'
 import { fetchEvent, fetchEventsOfUnit, fetchRegistrations, fetchSummary } from '../forms/api'
 import { buildEventLinks } from '../forms/links'
 import type { StudioData } from './data'
@@ -33,8 +35,11 @@ export async function loadStudioData(template: TemplateId, params: StudioParams)
     case 'board':
       return { kind: 'board', event, summary: await fetchSummary(event.id) }
     case 'boarding': {
+      const [rows, groupRows] = await Promise.all([fetchRegistrations(event.id), fetchGroups(event.id).catch(() => [])])
+      // 수동 배정 결과가 있으면 그것을 그대로 그린다. 없을 때만 선택형 답변 기준.
+      const assigned = assignedChoiceGroups(groupRows, rows)
+      if (assigned) return { kind: 'boarding', event, question: null, questions: [], groups: assigned.groups, assignedLabel: assigned.label }
       const question = pickChoiceQuestion(event.questions, params.question)
-      const rows = question ? await fetchRegistrations(event.id) : []
       return { kind: 'boarding', event, question, questions: event.questions, groups: question ? groupByChoice(rows, question) : [] }
     }
     case 'poster':

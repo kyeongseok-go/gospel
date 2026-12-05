@@ -11,6 +11,7 @@ import type {
   UnregisteredRow,
 } from './types'
 import type { SavePayload } from './eventForm'
+import type { PersonCandidate } from './eventRules'
 import { fullOptionMap, type FullOptionMap } from './optionCapacity'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -108,6 +109,8 @@ export async function fetchUnregistered(eventId: string, districtId: string): Pr
 }
 
 export interface AdminPatch {
+  /** 명단 밖·확인 필요 신청을 이 사람에게 연결한다 */
+  personId?: string
   status?: RegistrationStatus
   paid?: boolean
   answers?: Answers
@@ -130,4 +133,25 @@ export async function setEventFlags(eventId: string, flags: { publicSummary: boo
 
 export function saveEvent(payload: SavePayload): Promise<string> {
   return rpc<string>('frm_save_event', { event: payload })
+}
+
+export interface UnrepliedDistrict {
+  district_id: string
+  district_name: string
+}
+
+/** 회신 받기 행사에서 아직 회신하지 않은 교구. */
+export async function fetchUnreplied(eventId: string): Promise<UnrepliedDistrict[]> {
+  return (await rpc<UnrepliedDistrict[] | null>('frm_unreplied', { event: eventId })) ?? []
+}
+
+/** 같은 교구 안에서 이름으로 사람을 찾는다(서버가 한 쪽 50명까지만 돌려준다). */
+export async function searchDistrictPeople(districtId: string, query: string): Promise<PersonCandidate[]> {
+  const rows = (await rpc<PersonCandidate[] | null>('core_search_people', { unit: districtId, q: query, page: 0 })) ?? []
+  return rows.map((r) => ({ person_id: r.person_id, name: r.name, unit_name: r.unit_name }))
+}
+
+/** 보유기간(행사 종료 후 1년)이 지난 신청의 이름·응답을 지운다. 정리한 건수를 돌려준다. */
+export async function anonymizeExpired(unitId: string): Promise<number> {
+  return Number(await rpc<number>('frm_anonymize_expired', { unit: unitId }))
 }

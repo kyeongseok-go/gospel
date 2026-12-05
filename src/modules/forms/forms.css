@@ -265,3 +265,27 @@ table.data-manage tbody th {
 table.data-manage td {
   vertical-align: top;
 }
+
+/* 일시·장소, 미회신, 사람 연결 */
+.event-schedule {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+.unreplied-list,
+.candidate-list {
+  padding-left: var(--space-4);
+}
+.candidate-list {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.candidate-list .btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.reminder-text {
+  overflow-wrap: anywhere;
+  user-select: all;
+}

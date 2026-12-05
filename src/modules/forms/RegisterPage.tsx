@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { errorMessage, fetchClosedOptions, fetchDistricts, fetchEvent } from './api'
 import type { FullOptionMap } from './optionCapacity'
+import { formatSchedule, isPastDeadline } from './eventRules'
 import { RegisterForm } from './RegisterForm'
 import { loadStoredToken } from './storage'
 import type { District, EventRow } from './types'
@@ -10,10 +11,6 @@ type LoadState =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
   | { kind: 'ready'; event: EventRow; districts: District[]; loadedAt: number; closedOptions: FullOptionMap }
-
-function isClosed(event: EventRow, now: number): boolean {
-  return event.deadline !== null && now > Date.parse(event.deadline)
-}
 
 function formatDeadline(iso: string): string {
   const d = new Date(iso)
@@ -64,12 +61,14 @@ export function RegisterPage() {
   }
 
   const { event, districts, loadedAt, closedOptions } = state
-  const closed = isClosed(event, loadedAt)
+  const closed = isPastDeadline(event, loadedAt)
+  const schedule = formatSchedule(event.starts_at, event.place)
   return (
     <main className="page">
       <div className="page-head">
         <h1>{event.title}</h1>
       </div>
+      {schedule && <p className="event-schedule">{schedule}</p>}
       {event.description && <p className="event-description">{event.description}</p>}
       {event.deadline && !closed && <p className="muted">신청 마감 {formatDeadline(event.deadline)}</p>}
       {storedToken && !closed && (

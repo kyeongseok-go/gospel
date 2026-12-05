@@ -1,5 +1,7 @@
 import { Fragment } from 'react'
 import { CopyButton } from './CopyButton'
+import { canLinkPerson } from './eventRules'
+import { PersonLinker } from './PersonLinker'
 import { RowAnswerEditor } from './RowAnswerEditor'
 import { formatAnswers, matchLabel, statusLabel } from './summary'
 import type { Answers, Question, RegistrationRow, RegistrationStatus } from './types'
@@ -11,6 +13,7 @@ export interface RowManage {
   selected: readonly string[]
   busyId: string | null
   openEditId: string | null
+  openLinkId: string | null
   /** 행 id → 방금 재발급한 수정 링크(이 화면에만 있다) */
   links: Readonly<Record<string, string>>
   onToggle: (id: string) => void
@@ -19,6 +22,8 @@ export interface RowManage {
   onPaid: (row: RegistrationRow, paid: boolean) => void
   onSaveAnswers: (row: RegistrationRow, answers: Answers) => void
   onOpenEdit: (id: string | null) => void
+  onOpenLink: (id: string | null) => void
+  onLinkPerson: (row: RegistrationRow, personId: string) => void
   onReissue: (row: RegistrationRow) => void
   onDismissLink: (id: string) => void
 }
@@ -123,6 +128,16 @@ export function RegistrationsTable({ rows, questions, manage }: RegistrationsTab
                         >
                           답변 고치기
                         </button>
+                        {canLinkPerson(row.match) && (
+                          <button
+                            type="button"
+                            className="btn"
+                            aria-expanded={manage.openLinkId === row.id}
+                            onClick={() => manage.onOpenLink(manage.openLinkId === row.id ? null : row.id)}
+                          >
+                            사람 연결
+                          </button>
+                        )}
                         <button type="button" className="btn" disabled={busy} onClick={() => manage.onReissue(row)}>
                           수정 링크 재발급
                         </button>
@@ -139,6 +154,18 @@ export function RegistrationsTable({ rows, questions, manage }: RegistrationsTab
                         busy={busy}
                         onSave={(answers) => manage.onSaveAnswers(row, answers)}
                         onClose={() => manage.onOpenEdit(null)}
+                      />
+                    </td>
+                  </tr>
+                )}
+                {manage && manage.openLinkId === row.id && (
+                  <tr>
+                    <td colSpan={columns}>
+                      <PersonLinker
+                        row={row}
+                        busy={busy}
+                        onPick={(personId) => manage.onLinkPerson(row, personId)}
+                        onClose={() => manage.onOpenLink(null)}
                       />
                     </td>
                   </tr>

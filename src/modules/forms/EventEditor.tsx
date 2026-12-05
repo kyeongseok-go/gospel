@@ -9,7 +9,7 @@ import {
 } from './eventForm'
 import { QuestionEditor } from './QuestionEditor'
 import { questionsReducer, validateQuestions, type QuestionsAction } from './questions'
-import type { EventRow } from './types'
+import type { EventKind, EventRow } from './types'
 
 interface EventEditorProps {
   unitId: string
@@ -18,10 +18,18 @@ interface EventEditorProps {
   onSaved: (eventId: string) => void
 }
 
-type FormAction = { type: 'field'; field: 'title' | 'description' | 'deadline' | 'capacity'; value: string } | QuestionsAction
+type TextField = 'title' | 'description' | 'deadline' | 'capacity' | 'startsAt' | 'place'
+
+type FormAction =
+  | { type: 'field'; field: TextField; value: string }
+  | { type: 'closeWhenFull'; value: boolean }
+  | { type: 'kind'; value: EventKind }
+  | QuestionsAction
 
 function formReducer(state: EventForm, action: FormAction): EventForm {
   if (action.type === 'field') return { ...state, [action.field]: action.value }
+  if (action.type === 'closeWhenFull') return { ...state, closeWhenFull: action.value }
+  if (action.type === 'kind') return { ...state, kind: action.value }
   return { ...state, questions: questionsReducer(state.questions, action) }
 }
 
@@ -32,7 +40,7 @@ export function EventEditor({ unitId, event, onSaved }: EventEditorProps) {
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  const setField = (field: 'title' | 'description' | 'deadline' | 'capacity') => (value: string) => {
+  const setField = (field: TextField) => (value: string) => {
     dispatch({ type: 'field', field, value })
     setSaved(false)
   }
@@ -57,6 +65,21 @@ export function EventEditor({ unitId, event, onSaved }: EventEditorProps) {
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
       <div className="field">
+        <label htmlFor="ev-kind">종류</label>
+        <select
+          id="ev-kind"
+          value={form.kind}
+          onChange={(e) => {
+            dispatch({ type: 'kind', value: e.target.value as EventKind })
+            setSaved(false)
+          }}
+        >
+          <option value="event">행사</option>
+          <option value="reply">회신 받기</option>
+        </select>
+        <span className="muted">회신 받기는 교구마다 한 번씩 답을 받고, 아직 안 한 교구를 모아 보여 줘요</span>
+      </div>
+      <div className="field">
         <label htmlFor="ev-title">행사 이름</label>
         <input id="ev-title" value={form.title} maxLength={80} onChange={(e) => setField('title')(e.target.value)} />
       </div>
@@ -68,6 +91,20 @@ export function EventEditor({ unitId, event, onSaved }: EventEditorProps) {
           value={form.description}
           onChange={(e) => setField('description')(e.target.value)}
         />
+      </div>
+      <div className="field">
+        <label htmlFor="ev-starts-at">일시</label>
+        <input
+          id="ev-starts-at"
+          type="datetime-local"
+          value={form.startsAt}
+          onChange={(e) => setField('startsAt')(e.target.value)}
+        />
+        <span className="muted">비우면 신청 화면에 일시를 보이지 않아요</span>
+      </div>
+      <div className="field">
+        <label htmlFor="ev-place">장소</label>
+        <input id="ev-place" value={form.place} maxLength={80} onChange={(e) => setField('place')(e.target.value)} />
       </div>
       <div className="field">
         <label htmlFor="ev-deadline">신청 마감</label>
@@ -88,6 +125,19 @@ export function EventEditor({ unitId, event, onSaved }: EventEditorProps) {
           onChange={(e) => setField('capacity')(e.target.value)}
         />
         <span className="muted">비우면 정원 없이 받아요. 넘치면 대기로 접수돼요</span>
+      </div>
+      <div className="field">
+        <label className="choice-card">
+          <input
+            type="checkbox"
+            checked={form.closeWhenFull}
+            onChange={(e) => {
+              dispatch({ type: 'closeWhenFull', value: e.target.checked })
+              setSaved(false)
+            }}
+          />
+          <span>정원이 차면 대기 없이 마감</span>
+        </label>
       </div>
       <h3 className="section-title">신청 질문</h3>
       <QuestionEditor questions={form.questions} dispatch={dispatch} />

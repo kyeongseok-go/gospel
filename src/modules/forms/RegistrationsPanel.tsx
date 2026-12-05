@@ -29,6 +29,7 @@ export function RegistrationsPanel({ event, rows, districts, canManage, onChange
   const [busyId, setBusyId] = useState<string | null>(null)
   const [bulkBusy, setBulkBusy] = useState(false)
   const [openEditId, setOpenEditId] = useState<string | null>(null)
+  const [openLinkId, setOpenLinkId] = useState<string | null>(null)
   const [links, setLinks] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -93,6 +94,7 @@ export function RegistrationsPanel({ event, rows, districts, canManage, onChange
         selected,
         busyId,
         openEditId,
+        openLinkId,
         links,
         onToggle: (id) => setSelected((prev) => toggleId(prev, id)),
         onToggleAll: () => {
@@ -103,6 +105,8 @@ export function RegistrationsPanel({ event, rows, districts, canManage, onChange
         onPaid: (row, paid) => void patchOne(row, { paid }),
         onSaveAnswers: (row: RegistrationRow, answers: Answers) => void patchOne(row, { answers }, () => setOpenEditId(null)),
         onOpenEdit: setOpenEditId,
+        onOpenLink: setOpenLinkId,
+        onLinkPerson: (row, personId) => void patchOne(row, { personId }, () => setOpenLinkId(null)),
         onReissue: (row) => void reissue(row),
         onDismissLink: (id) => setLinks(({ [id]: _gone, ...rest }) => rest),
       }

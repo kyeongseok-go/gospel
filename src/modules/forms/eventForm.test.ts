@@ -36,13 +36,17 @@ describe('toSavePayload', () => {
       questions: [],
       deadline: null,
       capacity: null,
+      startsAt: null,
+      place: null,
+      closeWhenFull: false,
+      kind: 'event',
     })
     expect('id' in payload).toBe(false)
   })
 
   it('기존 행사는 id 를 싣고 정원을 숫자, 마감을 ISO 로 보낸다', () => {
     const payload = toSavePayload(
-      { title: 't', description: 'd', questions: [], deadline: '2026-12-06T18:30', capacity: '40' },
+      { ...emptyEventForm(), title: 't', description: 'd', deadline: '2026-12-06T18:30', capacity: '40' },
       'unit1',
       'ev1',
     )
@@ -80,6 +84,40 @@ describe('formFromEvent', () => {
       questions: event.questions,
       deadline: '2026-12-06T18:30',
       capacity: '40',
+      startsAt: '',
+      place: '',
+      closeWhenFull: false,
+      kind: 'event',
     })
+  })
+
+  it('일시·장소·정원 마감·종류를 폼 값으로 옮긴다', () => {
+    const event: EventRow = {
+      id: 'e', org_unit_id: 'u', title: 't', description: '', questions: [], deadline: null, capacity: null,
+      starts_at: new Date(2026, 11, 20, 10, 0).toISOString(), place: '본당', close_when_full: true, kind: 'reply',
+    }
+    const form = formFromEvent(event)
+    expect(form).toMatchObject({ startsAt: '2026-12-20T10:00', place: '본당', closeWhenFull: true, kind: 'reply' })
+  })
+})
+
+describe('새 칸 검증과 payload', () => {
+  const base = { ...emptyEventForm(), title: 't' }
+  it('장소는 80자까지다', () => {
+    expect(validateEventForm({ ...base, place: 'a'.repeat(80) }).place).toBeUndefined()
+    expect(validateEventForm({ ...base, place: 'a'.repeat(81) }).place).toBeDefined()
+  })
+  it('일시가 날짜로 읽히지 않으면 오류다', () => {
+    expect(validateEventForm({ ...base, startsAt: 'zzz' }).startsAt).toBeDefined()
+  })
+  it('payload 에 startsAt ISO, place, closeWhenFull, kind 를 싣는다', () => {
+    const payload = toSavePayload(
+      { ...base, startsAt: '2026-12-20T10:00', place: ' 본당 ', closeWhenFull: true, kind: 'reply' },
+      'u',
+    )
+    expect(payload.startsAt).toBe(new Date(2026, 11, 20, 10, 0).toISOString())
+    expect(payload.place).toBe('본당')
+    expect(payload.closeWhenFull).toBe(true)
+    expect(payload.kind).toBe('reply')
   })
 })

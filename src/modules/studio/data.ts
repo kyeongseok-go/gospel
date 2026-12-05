@@ -10,7 +10,7 @@ export type StudioData =
   | { kind: 'registrants'; event: EventRow; groups: DistrictGroup[] }
   | { kind: 'board'; event: EventRow; summary: EventSummary }
   | { kind: 'week'; sunday: string; table: PivotTable }
-  | { kind: 'boarding'; event: EventRow; question: Question | null; questions: Question[]; groups: ChoiceGroup[] }
+  | { kind: 'boarding'; event: EventRow; question: Question | null; questions: Question[]; groups: ChoiceGroup[]; assignedLabel?: string }
   | { kind: 'poster'; event: EventRow; link: string }
 
 const weekLabel = (sunday: string): string => `${formatDateLabel(sunday)} 주`
@@ -35,6 +35,7 @@ export function sheetsOf(data: StudioData, stamp: string): SheetData[] {
     case 'week':
       return weekSheets({ title: tableTitleOf(data), table: data.table, stamp })
     case 'boarding':
+      if (data.assignedLabel) return boardingSheets({ title: data.event.title, questionLabel: data.assignedLabel, groups: data.groups, stamp })
       return data.question
         ? boardingSheets({ title: data.event.title, questionLabel: data.question.label, groups: data.groups, stamp })
         : []

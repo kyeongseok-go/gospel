@@ -1,5 +1,5 @@
 import { cleanOptionCapacity } from './questions'
-import type { EventRow, Question } from './types'
+import type { EventKind, EventRow, Question } from './types'
 
 export interface EventForm {
   title: string
@@ -9,6 +9,11 @@ export interface EventForm {
   deadline: string
   /** 숫자 문자열. 비우면 정원 없음. */
   capacity: string
+  /** `<input type="datetime-local">` 값. 비우면 일시 미정. */
+  startsAt: string
+  place: string
+  closeWhenFull: boolean
+  kind: EventKind
 }
 
 export interface SavePayload {
@@ -19,12 +24,17 @@ export interface SavePayload {
   questions: Question[]
   deadline: string | null
   capacity: number | null
+  startsAt: string | null
+  place: string | null
+  closeWhenFull: boolean
+  kind: EventKind
 }
 
 const MAX_TITLE_LENGTH = 80
+const MAX_PLACE_LENGTH = 80
 
 export function emptyEventForm(): EventForm {
-  return { title: '', description: '', questions: [], deadline: '', capacity: '' }
+  return { title: '', description: '', questions: [], deadline: '', capacity: '', startsAt: '', place: '', closeWhenFull: false, kind: 'event' }
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -50,6 +60,10 @@ export function formFromEvent(event: EventRow): EventForm {
     questions: event.questions,
     deadline: toDatetimeLocal(event.deadline),
     capacity: event.capacity === null ? '' : String(event.capacity),
+    startsAt: toDatetimeLocal(event.starts_at ?? null),
+    place: event.place ?? '',
+    closeWhenFull: event.close_when_full ?? false,
+    kind: event.kind ?? 'event',
   }
 }
 
@@ -64,6 +78,8 @@ export function validateEventForm(form: EventForm): Record<string, string> {
   if (form.deadline.trim() !== '' && fromDatetimeLocal(form.deadline) === null) {
     errors.deadline = '마감 시각을 확인해 주세요'
   }
+  if (form.place.trim().length > MAX_PLACE_LENGTH) errors.place = `장소는 ${MAX_PLACE_LENGTH}자까지예요`
+  if (form.startsAt.trim() !== '' && fromDatetimeLocal(form.startsAt) === null) errors.startsAt = '일시를 확인해 주세요'
   return errors
 }
 
@@ -80,6 +96,10 @@ export function toSavePayload(form: EventForm, orgUnitId: string, eventId?: stri
     questions,
     deadline: fromDatetimeLocal(form.deadline),
     capacity: form.capacity.trim() === '' ? null : Number(form.capacity.trim()),
+    startsAt: fromDatetimeLocal(form.startsAt),
+    place: form.place.trim() === '' ? null : form.place.trim(),
+    closeWhenFull: form.closeWhenFull,
+    kind: form.kind,
   }
   return eventId ? { id: eventId, ...payload } : payload
 }
