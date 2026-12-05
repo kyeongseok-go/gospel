@@ -15,6 +15,8 @@ export interface RosterRow {
   category: string | null
   status: string
   mode: Mode | null
+  /** 결석 사유(att_absence). 없으면 null */
+  reason?: string | null
 }
 
 export interface UnitStatusRow {

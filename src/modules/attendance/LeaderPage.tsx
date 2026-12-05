@@ -180,7 +180,7 @@ function LeaderBody({ unit }: { unit: string }) {
               key={row.person_id}
               row={row}
               readOnly={readOnly}
-              reason={reasons[reasonKey(row.person_id)]}
+              reason={reasons[reasonKey(row.person_id)] ?? row.reason ?? undefined}
               onToggle={() => setMode(row.person_id, nextTapMode(row.mode, allowed))}
               onOpenSheet={() => setSheetFor(row.person_id)}
             />
@@ -212,7 +212,7 @@ function LeaderBody({ unit }: { unit: string }) {
         <ModeSheet
           row={sheetRow}
           allowed={allowed}
-          reason={reasons[reasonKey(sheetRow.person_id)]}
+          reason={reasons[reasonKey(sheetRow.person_id)] ?? sheetRow.reason ?? undefined}
           onSaveReason={readOnly ? undefined : (reason) => saveReason(sheetRow.person_id, reason)}
           onPick={(mode) => {
             setMode(sheetRow.person_id, mode)
