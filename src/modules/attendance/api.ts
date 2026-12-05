@@ -1,6 +1,7 @@
 // 출석 RPC 호출 한 곳. 화면은 이 함수만 부른다.
 import { ensureSession, friendlyError, rpc, supabase } from '../../lib/supabase'
 import type { QueueItem } from './queue'
+import type { RollupRow } from './rollup'
 import type { AbsentRow, MatrixRow, Mode, RosterRow, ServiceType, TrendRow, UnitStatusRow, WeekReportRow } from './types'
 
 export async function fetchServiceTypes(): Promise<ServiceType[]> {
@@ -49,3 +50,9 @@ export const fetchMatrix = (unit: string, serviceType: string, fromDate: string,
 
 export const fetchConsecutiveAbsent = (unit: string, serviceType: string, minWeeks: number) =>
   rpc<AbsentRow[]>('att_consecutive_absent', { unit, service_type: serviceType, min_weeks: minWeeks })
+
+export const fetchRollup = (unit: string, sunday: string) =>
+  rpc<RollupRow[]>('att_rollup', { unit, sunday })
+
+export const saveAdjustment = (unit: string, serviceType: string, mode: Mode, delta: number, reason: string) =>
+  rpc<string>('att_save_adjustment', { unit, service_type: serviceType, mode, delta, reason })

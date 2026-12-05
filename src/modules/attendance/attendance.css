@@ -288,3 +288,41 @@ table.att-trend td[data-mode='online'] {
 table.att-trend td[data-mode='none'] {
   color: var(--ink-soft);
 }
+
+/* 단위별 보고 */
+table.att-rollup caption {
+  text-align: left;
+  font-weight: 700;
+  padding: var(--space-2) 0;
+}
+table.att-rollup th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+table.att-rollup tfoot th,
+table.att-rollup tfoot td {
+  font-weight: 700;
+}
+.att-adjust {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.att-adjust-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.att-adjust-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.att-adjust-pair input,
+.att-adjust-pair select {
+  min-width: 0;
+}

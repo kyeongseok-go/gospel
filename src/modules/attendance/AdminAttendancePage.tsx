@@ -4,14 +4,17 @@ import { fetchServiceTypes } from './api'
 import { AbsentTab } from './AbsentTab'
 import { Gate } from './Gate'
 import { MatrixTab } from './MatrixTab'
+import { RollupTab } from './RollupTab'
 import type { ServiceType } from './types'
+import { useCanAdjust } from './useCanAdjust'
 import { WeeklyTab } from './WeeklyTab'
 import './attendance.css'
 
-type TabId = 'weekly' | 'matrix' | 'absent'
+type TabId = 'weekly' | 'rollup' | 'matrix' | 'absent'
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: 'weekly', label: '주간 표' },
+  { id: 'rollup', label: '단위별 보고' },
   { id: 'matrix', label: '월간·기간 표' },
   { id: 'absent', label: '연속 결석자' },
 ]
@@ -25,6 +28,7 @@ function AdminBody({ unit }: { unit: string }) {
   const [tab, setTab] = useState<TabId>('weekly')
   const [types, setTypes] = useState<ServiceType[] | null>(null)
   const [typesError, setTypesError] = useState<string | null>(null)
+  const canAdjust = useCanAdjust()
   const unitName = me?.roles.find((r) => r.unitId === unit)?.unitName ?? '전체'
 
   // 예배 종류는 (b)(c) 탭에서만 쓰지만 한 번만 불러 두 탭이 나눠 쓴다.
@@ -61,17 +65,18 @@ function AdminBody({ unit }: { unit: string }) {
       </div>
       <div role="tabpanel" id={`att-panel-${tab}`} aria-labelledby={`att-tab-${tab}`}>
         {tab === 'weekly' && <WeeklyTab unit={unit} />}
-        {tab !== 'weekly' && typesError && (
+        {tab === 'rollup' && <RollupTab unit={unit} unitName={unitName} canAdjust={canAdjust} />}
+        {(tab === 'matrix' || tab === 'absent') && typesError && (
           <p className="error" role="alert">
             {typesError}
           </p>
         )}
-        {tab !== 'weekly' && !types && !typesError && (
+        {(tab === 'matrix' || tab === 'absent') && !types && !typesError && (
           <p className="muted" role="status">
             예배 목록을 불러오는 중…
           </p>
         )}
-        {tab !== 'weekly' && types && types.length === 0 && <p className="muted">등록된 예배가 없어요.</p>}
+        {(tab === 'matrix' || tab === 'absent') && types && types.length === 0 && <p className="muted">등록된 예배가 없어요.</p>}
         {tab === 'matrix' && types && types.length > 0 && <MatrixTab unit={unit} types={types} />}
         {tab === 'absent' && types && types.length > 0 && <AbsentTab unit={unit} types={types} />}
       </div>
