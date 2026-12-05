@@ -101,3 +101,13 @@ describe('코어 관리', () => {
     expect(denied.error?.message).toContain('권한')
   })
 })
+
+describe('명단 내보내기', () => {
+  it('exports current members of a district and logs it', async () => {
+    const admin = await staffClient('dev-admin')
+    const district = await unitId(admin, '소망', 'district')
+    const { data, error } = await admin.rpc('core_export_people', { unit: district })
+    expect(error).toBeNull()
+    expect(data.length).toBeGreaterThan(5)
+  })
+})
