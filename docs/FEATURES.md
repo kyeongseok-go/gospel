@@ -85,7 +85,7 @@
 - [x] B5 중복 신청 차단: 행사당 한 사람 한 신청 — 출처: HANDOFF; 06 Google Forms, 06 Tally
 - [x] B6 제출 후 확인 화면에 접수 내용과 수정 링크를 보여 주고 기기에 저장한다. 분실 시 관리자가 재발급한다 — 출처: HANDOFF; 06 Google Forms, 06 Tally
 - [x] B7 본인 수정·취소 링크: 로그인 없이 신청 내용을 고치거나 취소한다 — 출처: HANDOFF; 06 Google Forms, 06 Luma
-- [ ] B8 상태 신청·대기·취소: 정원이 차면 대기로 받고(대기자는 정원에 세지 않음) 취소가 나면 대기자가 순서대로 자동 승급한다 — 출처: HANDOFF; 06 Luma, 06 Planning Center Registrations(자동 승급은 근거 약함)
+- [x] B8 상태 신청·대기·취소: 정원이 차면 대기로 받고(대기자는 정원에 세지 않음) 취소가 나면 대기자가 순서대로 자동 승급한다 — 출처: HANDOFF; 06 Luma, 06 Planning Center Registrations(자동 승급은 근거 약함)
 - [ ] B9 정원·마감 일시가 되면 자동 마감하고 마감 안내문을 보여 준다 — 출처: HANDOFF; 06 Tally, 06 Luma, 06 Planning Center Registrations
 - [x] B10 교구별 실시간 현황(총원·교구별·질문별 보기)이 5초 안에 갱신된다 — 출처: HANDOFF; 06 Google Forms, 06 네이버 폼, 06 Planning Center Registrations
 - [x] B11 선택지별 인원·선택지별 명단·선택지별 정원 대비 현황을 보여 준다(예: 호차별) — 출처: HANDOFF; 05 현행 시트

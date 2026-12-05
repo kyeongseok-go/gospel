@@ -22,3 +22,22 @@ describe('선택지 정원', () => {
     expect(other.error).toBeNull()
   })
 })
+
+describe('정원과 대기', () => {
+  it('puts overflow on waitlist and promotes it when someone cancels', async () => {
+    const admin = await staffClient('dev-admin')
+    const gospel = await unitId(admin, '가스펠', 'mission')
+    const { data: eventId } = await admin.rpc('frm_save_event', { event: { orgUnitId: gospel, title: '정원 2명 행사', capacity: 2, questions: [] } })
+    const district = await unitId(admin, '여호수아', 'district')
+    const reg = async (name: string) =>
+      (await (await anonClient()).rpc('frm_register', { event: eventId, district, person_name: name, last4: '', answers: {} })).data
+    const a = await reg('정원가')
+    await reg('정원나')
+    const c = await reg('정원다')
+    expect(a.status).toBe('registered')
+    expect(c.status).toBe('waitlist')
+    await (await anonClient()).rpc('frm_update_registration', { token: a.editToken, answers: null, cancel: true })
+    const { data } = await (await anonClient()).rpc('frm_get_registration', { token: c.editToken })
+    expect(data.status).toBe('registered')
+  })
+})
